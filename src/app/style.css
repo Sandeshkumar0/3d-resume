@@ -613,3 +613,57 @@ dialog .tiles button:not(.close) {
     bottom: 22%;
   }
 }
+@media (max-aspect-ratio: 4/3) {
+  .inside .shade {
+    background: none;
+  }
+  .pan:after {
+    color: #f2efe8;
+  }
+}
+@media (min-aspect-ratio: 4/3) {
+  .intro h1 {
+    text-shadow: 0 2px 18px #090c1270;
+  }
+}
+@keyframes focusRoom {
+  from {
+    scale: 1.075;
+    opacity: 0.78;
+  }
+}
+.spots {
+  animation-name: focusRoom;
+}
+.entry {
+  background: #101214;
+}
+.inside .shade {
+  z-index: 0;
+}
+.pan {
+  z-index: 1;
+}
+.spots:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    #05080ac2,
+    transparent 32%,
+    transparent 62%,
+    #05080af5
+  );
+}
+.room,
+.quick,
+header,
+footer {
+  text-shadow: 0 1px 5px #0009;
+}
+@media (max-aspect-ratio: 4/3) {
+  .spots:before {
+    background: none;
+  }
+}
