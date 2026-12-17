@@ -11,3 +11,4 @@ Exterior and eight room plates converted and visually inspected. GitHub authenti
 1. Shared content transcribed from PDF including links and resume-reported results.
 1/11. Local fonts and standalone recruiter route added. ESLint run, browser verification pending.
 2. Analytic GLSL wave field on temporary architecture pair. Browser verification pending.
+3–4. Local camera and linked hash routes. 5–9. Room records, project flows, timeline and email composer integrated. 10. Floor index and lighting filter. Type and lint passed. Visual checks in progress.
