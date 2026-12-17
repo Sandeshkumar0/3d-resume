@@ -1,0 +1,31 @@
+import { role, sections } from "../../data/resume";
+import { Links } from "../links";
+export default function Resume() {
+  return (
+    <main className="max-w-3xl mx-auto px-6 py-12">
+      <a href="/">← Entrance</a>
+      <h1 className="text-5xl mt-10">Sandesh Kumar</h1>
+      <p>{role}</p>
+      <Links />
+      <nav className="flex gap-5 flex-wrap capitalize">
+        {Object.keys(sections).map((k) => (
+          <a key={k} href={"#" + k}>
+            {k}
+          </a>
+        ))}
+      </nav>
+      {Object.entries(sections).map(([k, entries]) => (
+        <section id={k} key={k} className="mt-10 border-t border-white/20 py-6">
+          <small>{k}</small>
+          {entries.map((e) => (
+            <article key={e.title}>
+              <h2>{e.title}</h2>
+              <p>{e.body}</p>
+            </article>
+          ))}
+        </section>
+      ))}
+      <Links />
+    </main>
+  );
+}

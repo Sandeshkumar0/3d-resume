@@ -1,0 +1,47 @@
+@import "tailwindcss";
+:root {
+  --gold: #e6b675;
+  --paper: #f2efe8;
+  color: var(--paper);
+  background: #101214;
+  font-family: "Inter Variable", sans-serif;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: "Space Grotesk Variable", sans-serif;
+}
+h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 24px 0 10px;
+  line-height: 1.15;
+}
+p {
+  line-height: 1.7;
+  color: #ddd9d2;
+}
+small,
+.mono {
+  font:
+    500 12px "JetBrains Mono Variable",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+button,
+a {
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+button:hover,
+a:hover {
+  color: var(--gold);
+}
+:focus-visible {
+  outline: 3px solid #ffe0a9;
+  outline-offset: 3px;
+}
