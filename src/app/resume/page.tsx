@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { role, sections } from "../../data/resume";
 import { Links } from "../links";
 export default function Resume() {
   return (
     <main className="max-w-3xl mx-auto px-6 py-12">
-      <a href="/">← Entrance</a>
+      <Link prefetch={false} href="/">← Entrance</Link>
       <h1 className="text-5xl mt-10">Sandesh Kumar</h1>
       <p>{role}</p>
       <Links />
