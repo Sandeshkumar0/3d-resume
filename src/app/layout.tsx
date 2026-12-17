@@ -1,6 +1,6 @@
-import "@fontsource-variable/inter/latin.css";
-import "@fontsource-variable/space-grotesk/latin.css";
-import "@fontsource-variable/jetbrains-mono/latin.css";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/space-grotesk/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./style.css";
 export const metadata = {
   title: "The Architecture of Me — Sandesh Kumar",
