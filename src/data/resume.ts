@@ -8,6 +8,8 @@ export type Entry = {
   body: string;
   flow?: string[];
   related?: number;
+  repo?: string;
+  demo?: string;
 };
 export const about: Entry = {
   title: "Sandesh Kumar",
@@ -15,12 +17,12 @@ export const about: Entry = {
 };
 export const school = {
   title: "Kalinga Institute of Industrial Technology (KIIT)",
-  body: "Aug 2023 – Jul 2027 · B.Tech in Computer Science · CGPA 8.96/10",
+  body: "Aug 2023 – Jul 2027 · B.Tech in Computer Science and Engineering · CGPA 8.96/10",
 };
 export const experience = [
   {
     title: "Tata Steel · AI/ML Developer Intern",
-    body: "May – Jul 2025 · I trained a CNN to classify seven facial expressions with 89% accuracy. Changes to preprocessing and training cut training time by 35%. Webcam inference with OpenCV ran at about 30 FPS.",
+    body: "May – Jul 2025 · Image Processing for Industries. I trained a CNN to classify seven facial expressions with 89% accuracy. Changes to preprocessing and training cut training time by 35%. Webcam inference with OpenCV ran at about 30 FPS.",
   },
   {
     title: "Emesys Consultancy · AI Full Stack Developer Intern",
@@ -28,6 +30,10 @@ export const experience = [
   },
 ];
 export const awards = [
+  {
+    title: "Domain Coordinator · Youth Red Cross, KIIT",
+    body: "I coordinated over 25 volunteers and contributed to more than 35 community events, including blood and clothing drives, AIDS awareness programmes and anti-drug campaigns.",
+  },
   {
     title: "Smart India Hackathon",
     body: "Qualified for the national round among 850+ competing teams.",
@@ -40,6 +46,7 @@ export const awards = [
 export const projects: Entry[] = [
   {
     title: "eUdyaan",
+    repo: "eUdyaan-Backend",
     body: "Mental wellness backend · I built APIs for doctor discovery, appointment slots, mood journals, discussions, notifications and chat. I combined password hashing, JWT, Helmet, CORS allowlisting, rate limits and schema validation. Python classifies support topics and flags crisis language for human review. I added automated tests and a Docker setup for PostgreSQL.",
     flow: [
       "REST request",
@@ -49,20 +56,51 @@ export const projects: Entry[] = [
   },
   {
     title: "Cooperative Multi-Agent Reinforcement Learning",
+    repo: "reinforcement_learning",
     body: "Python simulation · Humans learn to escape while bombers learn to protect them against A*-controlled zombies. I implemented staged PPO training, checkpoint recovery, seeded baseline evaluation and regression tests.",
     flow: ["Gymnasium environment", "PPO training", "Seeded evaluation"],
   },
   {
     title: "AeroDrive",
+    repo: "aerodrive_rental",
     body: "Car rental prototype · I implemented fleet browsing, date-based bookings, cancellations, document uploads and admin workflows. Authentication uses JWT and hashed OTP checks. I integrated Django ORM and configured Nginx.",
     flow: ["React", "Django · booking workflows", "MongoDB"],
   },
   {
     title: "Cubenikal",
+    repo: "Cubenikal",
     body: "I built a dependency-free 3D block puzzle with procedural generation, perspective rendering, drag controls, undo and scoring.",
     flow: ["JavaScript", "Perspective projection", "HTML Canvas"],
   },
 ];
+projects.push(
+  {
+    title: "Stock Trading Simulation Platform",
+    body: "I designed a Java and Spring Boot platform to simulate stock trades, portfolio management and virtual transactions.",
+    flow: ["Simulated trade", "Spring Boot", "Virtual portfolio"],
+  },
+  {
+    title: "Multi-Agent Research System",
+    body: "I used LangChain and LangGraph to automate information gathering and report generation.",
+    flow: ["Research question", "LangGraph coordination", "Report"],
+    demo: "https://multiagent-system-mxzgilfgrgh8rqzgewmpug.streamlit.app/",
+  },
+  {
+    title: "Car Rental Management System",
+    body: "I built authentication, vehicle management and booking management in Django with REST API integration.",
+    repo: "car-rental-django",
+    flow: ["REST request", "Django", "Vehicle booking"],
+  },
+  {
+    title: "VendorLink",
+    body: "I built a platform for managing vendors, purchase orders and invoices.",
+    flow: ["Node.js", "Express.js", "MongoDB"],
+  },
+);
+export const goals = {
+  title: "The next chapter",
+  body: "I want to build reliable backend systems and AI applications that improve accessibility. I’m especially interested in distributed systems, automation and the impact software can have on communities.",
+};
 export const skills: Entry[] = [
   {
     title: "Backend",
