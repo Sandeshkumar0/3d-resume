@@ -10,3 +10,4 @@
 Exterior and eight room plates converted and visually inspected. GitHub authentication confirmed outside sandbox. Creation denied by integration.
 1. Shared content transcribed from PDF including links and resume-reported results.
 1/11. Local fonts and standalone recruiter route added. ESLint run, browser verification pending.
+2. Analytic GLSL wave field on temporary architecture pair. Browser verification pending.
