@@ -7,3 +7,4 @@
 10–11. Add map, terminal, contribution history and independent recruiter path.
 12–13. Measure payloads and run browser, build and accessibility checks.
 14. Document release, evidence and unresolved work.
+Exterior and eight room plates converted and visually inspected. GitHub authentication confirmed outside sandbox. Creation denied by integration.
