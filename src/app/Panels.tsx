@@ -1,3 +1,4 @@
+import { Request } from "./Request";
 import { Wall } from "./Wall";
 import { Terminal } from "./Terminal";
 import { useState } from "react";
@@ -154,6 +155,7 @@ export function Panels({
     <>
       <small>{panel}</small>
       {panel === "GitHub" && <Wall />}
+      {room === 5 && <Request />}
       <Exhibits entries={spots.find((s) => s[2] === panel)?.[3] ?? []} />
       {panel === "Contact" && (
         <form
