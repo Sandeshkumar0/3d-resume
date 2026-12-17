@@ -1,0 +1,66 @@
+# The Architecture of Me
+
+Sandesh Kumar’s interactive portfolio. Every room has a story. Every project has a purpose.
+
+Open / for the guided tour or /resume for the standalone recruiter view. Use arrow keys, the floor plan or the room controls. Escape closes a dialog or cancels entry. On narrow displays swipe across the room or choose View objects. The rooftop email composer opens the visitor’s mail app.
+
+## Local setup
+
+Use Node 24 and npm. From the directory containing package.json run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. For production run npm run build followed by npm start. The webpack build uses Next App Router. Fonts are local.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Typed resume and owner profile] --> R[Static recruiter page]
+  D --> E[Room exhibits]
+  E --> UI[React dialogs and terminal]
+  H[Hash history] --> Z[Zustand room state]
+  Z --> UI
+  Z --> W[Three GLSL hero]
+  Z --> G[R3F entrance and GSAP camera]
+  Z --> P[On-demand WebP room views]
+  UI --> S[Server contribution route]
+  S --> API[GitHub GraphQL]
+```
+
+Edit src/data/resume.ts for content and src/data/rooms.ts for image-relative object centers and exhibit groups. Percent coordinates are relative to the full plate. Keep the same crop when swapping art. No fabricated contribution events or live transactions. The cache flow is a local teaching example. The terminal only resolves known keys.
+
+### Liquid Identity
+
+src/three/Water.tsx samples an analytical height field directly in the fragment shader. A rolling buffer stores 16 timestamped pointer positions. Each emits a traveling sine wave with Gaussian envelope and exponential decay. Analytic radial derivatives combine into a surface slope for opposing UV offsets, highlights and a local reveal mask. Aspect compensation matches CSS cover cropping. A two-second cutoff stops rendering and returns to the static layer. This bounded solution avoids persistent simulation buffers. It approximates water without a fluid solver.
+
+The optional portrait paths are public/portraits/professional.webp and public/portraits/alternative.webp. After explicit media approval, include both files in deployment, set NEXT_PUBLIC_USE_PORTRAITS=true and rebuild. The folder is ignored by Git for privacy. Both images must be available before switching. Missing inputs are listed in ASSETS_REQUIRED.md.
+
+### Entry and performance
+
+The entrance uses a projection of the facade, a cutout, hinged box mesh, an illuminated GLB plaque and a second image at depth. Rebuild the plaque with blender -b -t 2 -P scripts/nameplate.py. Camera motion is limited to entry. Interiors use guided two-dimensional views and DOM targets. Lighting control adjusts exposure and saturation. Full PBR interiors, HDRI relighting, free orbit, modeled stairs, spatial audio and physical book animations remain future work.
+
+The WebP facade is 367,156 bytes. Room views are 93,886–141,310 bytes each. The living room also supplies the temporary reveal. The plaque is 110,744 bytes uncompressed. Draco was unavailable locally. DPR is capped at 1.5, with the ripple buffer capped at 1600 pixels wide. The renderer disposes of shader resources on unmount. No device FPS or GPU memory claims. Test real phones, keyboard-only and screen-reader use and profile sustained GPU load before release.
+
+## Checks
+
+```sh
+npx playwright install chromium
+npx prettier --check src tests
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run test:e2e
+```
+
+Playwright starts production on port 3100. Set CHROMIUM_PATH for an existing Chromium executable. Screenshots go to test-results. The GitHub Actions workflow repeats these checks on pushes and pull requests. See PROGRESS.md for results.
+
+## Private repository and deployment
+
+Origin targets https://github.com/Sandeshkumar0/3d-resume.git. Creation requires GitHub permission. Verify the empty private repository and write access before pushing main. Never force-push. Keep .env files out of Git.
+
+After owner deployment approval, import the private repository into Vercel, select Next.js and Node 24, and leave the output directory automatic. Set GITHUB_CONTRIBUTIONS_TOKEN only as a server secret if GitHub contribution calendar access is authorized. The route queries only Sandeshkumar0, revalidates hourly and reports unavailable if unconfigured or denied. Review the preview for both routes, the downloadable PDF, mail links, WebGL fallback and mobile navigation before promoting. No deployment has been performed.
