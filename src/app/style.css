@@ -530,3 +530,86 @@ dialog .tiles button:not(.close) {
   padding: 0;
   margin: 0;
 }
+.pan {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x;
+}
+.spots {
+  background-size: 100% 100%;
+  width: max(100vw, 178svh);
+  pointer-events: auto;
+  animation: arrive 0.7s ease-out;
+}
+.inside .plate {
+  display: none;
+}
+.day .spots {
+  filter: brightness(1.23) saturate(0.8);
+}
+.inside .shade {
+  z-index: 1;
+}
+.room,
+.quick {
+  z-index: 2;
+}
+.mark:focus-visible,
+.mark:hover {
+  outline: 3px solid var(--gold);
+}
+@media (max-aspect-ratio: 4/3) {
+  .pan {
+    top: 24%;
+    bottom: 24%;
+    background: #101214;
+  }
+  .spots {
+    width: max(100%, 92.9svh);
+    left: 0;
+    transform: translateY(-50%);
+    animation: none;
+  }
+  .room {
+    top: 13%;
+    bottom: auto;
+  }
+  .quick {
+    bottom: 13%;
+  }
+  .mark span {
+    display: block;
+  }
+  .mark {
+    width: 44px;
+    height: 44px;
+  }
+  .pan:after {
+    content: "Swipe to explore  →";
+    position: fixed;
+    bottom: 20%;
+    left: 5%;
+    font-size: 12px;
+    color: #d8ccba;
+  }
+  .tour.inside {
+    touch-action: auto;
+  }
+}
+@media (max-height: 730px) and (max-width: 680px) {
+  .room {
+    top: 80px;
+  }
+  .pan {
+    top: 29%;
+    bottom: 28%;
+  }
+  .quick {
+    bottom: 14%;
+  }
+  .pan:after {
+    bottom: 22%;
+  }
+}

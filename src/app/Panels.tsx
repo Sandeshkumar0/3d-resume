@@ -84,18 +84,23 @@ export function Panels({
   if (!panel)
     return (
       <>
-        <div className="spots">
-          {spots.map(([x, y, label]) => (
-            <button
-              key={label}
-              className="mark"
-              style={{ left: x + "%", top: y + "%" }}
-              aria-label={label}
-              onClick={() => openPanel(label)}
-            >
-              +<span>{label}</span>
-            </button>
-          ))}
+        <div className="pan" key={room}>
+          <div
+            className="spots"
+            style={{ backgroundImage: "url(/images/" + room + ".webp)" }}
+          >
+            {spots.map(([x, y, label]) => (
+              <button
+                key={label}
+                className="mark"
+                style={{ left: x + "%", top: y + "%" }}
+                aria-label={label}
+                onClick={() => openPanel(label)}
+              >
+                +<span>{label}</span>
+              </button>
+            ))}
+          </div>
         </div>
         <section className="room" aria-live="polite">
           <small>

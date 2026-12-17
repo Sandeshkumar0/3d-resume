@@ -169,7 +169,11 @@ export default function Home() {
           <div className="actions">
             <button
               className="primary"
-              onClick={() => (motion ? setEnter(true) : go(1))}
+              onClick={() =>
+                motion && !document.querySelector("canvas[data-unavailable]")
+                  ? setEnter(true)
+                  : go(1)
+              }
             >
               Explore My World <Icon id="arrow" />
             </button>

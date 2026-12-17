@@ -35,7 +35,10 @@ export default function Water() {
     const el = ref.current!,
       parent = el.parentElement!;
     const gl = el.getContext("webgl2", { alpha: true });
-    if (!gl) return;
+    if (!gl) {
+      el.dataset.unavailable = "true";
+      return;
+    }
     const renderer = new T.WebGLRenderer({
       canvas: el,
       context: gl,
