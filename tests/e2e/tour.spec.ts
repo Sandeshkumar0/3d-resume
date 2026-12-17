@@ -114,3 +114,18 @@ test("localized ripple, damping, touch and entry cleanup", async ({
   await expect(p.locator("canvas")).toHaveCount(0);
   await p.close();
 });
+test("skip entry and walk through a cache miss", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("canvas").waitFor();
+  await page.getByText("Explore My World").click();
+  await page.getByText("Skip →").click();
+  await expect(page.locator("h1")).toHaveText("Living Room");
+  await page.goto("/#Server-Room");
+  await page.getByRole("button", { name: "Backend", exact: true }).click();
+  await page.getByRole("button", { name: "Database", exact: true }).click();
+  await expect(page.locator("dialog")).toContainText("refresh the cache");
+  await page.getByText(/Cache miss/).click();
+  await expect(
+    page.getByRole("button", { name: "Database", exact: true }),
+  ).toHaveCount(0);
+});
