@@ -1,3 +1,4 @@
+import { Terminal } from "./Terminal";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -109,6 +110,7 @@ export function Panels({
         </Link>
       </>
     );
+  if (panel === "Terminal") return <Terminal />;
   if (panel === "Floor plan")
     return (
       <>
