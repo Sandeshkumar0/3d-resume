@@ -1,0 +1,9 @@
+# The Architecture of Me
+0. Workspace empty. Local main and origin initialized. GitHub CLI invalid token, connector 404. Private repository creation and pushes pending access. Current PDF and contact details approved.
+1. Extract shared typed content and establish fonts and tokens.
+2. Build static hero then test localized WebGL reveal.
+3–4. Compose exterior, doorway and guided camera with accessible alternatives.
+5–9. Connect each photographed space to verified exhibits, diagrams and contact.
+10–11. Add map, terminal, contribution history and independent recruiter path.
+12–13. Measure payloads and run browser, build and accessibility checks.
+14. Document release, evidence and unresolved work.
