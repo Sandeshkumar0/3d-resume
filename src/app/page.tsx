@@ -1,4 +1,5 @@
 "use client";
+import { identity } from "../data/identity";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -98,9 +99,11 @@ export default function Home() {
         key={room}
         className="plate"
         role="img"
-        aria-label={room ? names[room] : "Modern limestone villa at dusk"}
+        aria-label={room ? names[room] : identity.description}
         style={{
-          backgroundImage: "url(/images/" + (room || "house") + ".webp)",
+          backgroundImage: room
+            ? undefined
+            : "url(" + identity.first + "), url(/images/house.webp)",
         }}
       />
       {!room && motion && !enter && <Water />}

@@ -1,3 +1,4 @@
+import { identity } from "../data/identity";
 import { useEffect, useRef } from "react";
 import * as T from "three";
 const fragmentShader = `
@@ -58,8 +59,8 @@ export default function Water() {
       t.colorSpace = T.SRGBColorSpace;
       return t;
     };
-    const a = load("/images/house.webp"),
-      b = load("/images/1.webp");
+    const a = load(identity.first),
+      b = load(identity.second);
     const uniforms = {
       a: { value: a },
       b: { value: b },
