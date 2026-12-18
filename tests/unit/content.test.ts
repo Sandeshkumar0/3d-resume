@@ -25,3 +25,16 @@ test("all room anchors project back to their reference pixels", () => {
     }
   });
 });
+import { at, end, order, stop, starts } from "../../src/data/walk";
+test("scroll route has reversible crossings, a staircase and telescope finish", () => {
+  expect(new Set(order).size).toBe(8);
+  order.forEach((room) =>
+    expect(at(stop(room))).toMatchObject({ room, inside: true }),
+  );
+  starts.slice(1).forEach((x) => {
+    expect(at(x - 0.001).travel).toBeCloseTo(at(x + 0.001).travel);
+  });
+  expect(at(0).inside).toBe(false);
+  expect(at(starts[4]).room).toBe(6);
+  expect(at(end)).toMatchObject({ room: 8, scope: 1 });
+});
