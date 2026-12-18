@@ -27,3 +27,9 @@ All phases below share one remote blocker. The empty workspace had no checkout. 
 - cd1e65f defines the route. 5fcd9b5 adds the four-door reference. 9c62cbb models the staircase. 70496f4 connects native scroll, exhibits and telescope.
 - The first browser run passed five checks. A footer intercepted the telescope control and the earlier reduced-motion test expected a dialog instead of the new lens. Both cases passed on rerun after correcting the footer and assertion.
 - Production build, lint, TypeScript and four unit checks passed. Inspected desktop and mobile staircase and telescope screenshots. The refreshed private preview responded on port 3000 for the home page, both new art assets and recruiter route. GitHub publication remains pending.
+
+## Portrait and room picker
+
+- 422fa16 adds the approved AI-assisted portrait edits and furnished overhead illustration. 2686b42 removes the logo and footer controls. 3496822 connects all eight room footprints. b523a53 covers the new interactions. 2fc2f31 aligns the mobile crop.
+- Production build, formatting, type checks, lint and four unit tests passed. Chromium verified reduced motion, static mobile fallback, localized reveal and all eight plan links. Repeated the three portrait and map cases after the crop correction. Inspected mobile, desktop and plan captures.
+- The private preview serves both portraits and the furnished plan. Followed Quick Resume to the download and compared the PDF byte for byte against the approved file. GitHub push remains pending.
