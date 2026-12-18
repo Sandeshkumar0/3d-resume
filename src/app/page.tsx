@@ -1,4 +1,7 @@
 "use client";
+import { Walk, scrollToPosition } from "./Walk";
+import { at, end, stop } from "../data/walk";
+import "./walk.css";
 import { identity } from "../data/identity";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -10,7 +13,10 @@ const Water = dynamic(() => import("../three/Water"), { ssr: false });
 const Door = dynamic(() => import("../three/Door"), { ssr: false });
 const useTour = create(() => ({ room: 0, visited: [0], panel: "" }));
 function go(i: number) {
-  location.hash = names[(i + 9) % 9].replaceAll(" ", "-");
+  const next = "#" + names[(i + 9) % 9].replaceAll(" ", "-");
+  if (location.hash === next)
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  else location.hash = next;
   openPanel("");
 }
 function openPanel(panel: string) {
@@ -46,18 +52,79 @@ export default function Home() {
   const [motion, setMotion] = useState(false),
     [enter, setEnter] = useState(false),
     [day, setDay] = useState(false);
+  const [position, setPosition] = useState(0);
+  const view = at(position);
+  const walking = room !== 0;
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const check = () =>
       setMotion(!mq.matches && !!window.WebGL2RenderingContext);
+    let current = 0,
+      frame = 0,
+      setting = false;
+    history.scrollRestoration = "manual";
+    let last = 0;
+    function draw(now: number) {
+      const dt = last ? Math.min(200, now - last) : 16;
+      last = now;
+      frame = 0;
+      if (setting || !useTour.getState().room) return;
+      const length = document.documentElement.scrollHeight - innerHeight;
+      if (length <= 0) return;
+      const target = Math.min(end, Math.max(0, (scrollY / length) * end));
+      current =
+        mq.matches || Math.abs(target - current) < 0.002
+          ? target
+          : current + (target - current) * (1 - Math.exp(-dt / 82));
+      setPosition(current);
+      const next = at(current).room;
+      if (next !== useTour.getState().room) {
+        useTour.setState((s) => ({
+          room: next,
+          visited: Array.from(new Set([...s.visited, next])),
+        }));
+        history.replaceState(
+          history.state,
+          "",
+          "#" + names[next].replaceAll(" ", "-"),
+        );
+      }
+      if (current !== target) frame = requestAnimationFrame(draw);
+      else last = 0;
+    }
+    function scroll() {
+      if (!frame && !setting) frame = requestAnimationFrame(draw);
+    }
+    function align() {
+      setting = true;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        window.scrollTo({
+          top:
+            (current / end) *
+            (document.documentElement.scrollHeight - innerHeight),
+          behavior: "instant",
+        });
+        frame = 0;
+        setting = false;
+      });
+    }
+    window.addEventListener("scroll", scroll);
+    window.addEventListener("resize", align);
     const sync = () => {
-      const i = Math.max(
-        0,
-        names.findIndex(
-          (n) => n.replaceAll(" ", "-") === location.hash.slice(1),
-        ),
-      );
+      const ground = location.hash === "#Ground-Floor";
+      const i = ground
+        ? 1
+        : Math.max(
+            0,
+            names.findIndex(
+              (n) => n.replaceAll(" ", "-") === location.hash.slice(1),
+            ),
+          );
+      current = i && !ground ? stop(i) : 0;
+      setPosition(current);
+      align();
       useTour.setState((s) => ({
         room: i,
         panel: "",
@@ -78,6 +145,9 @@ export default function Home() {
     window.addEventListener("hashchange", sync);
     window.addEventListener("keydown", keys);
     return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", align);
       mq.removeEventListener("change", check);
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("keydown", keys);
@@ -89,148 +159,199 @@ export default function Home() {
   }, [panel]);
   useEffect(() => {
     if (enter) {
-      const t = setTimeout(() => go(1), 4500);
+      const t = setTimeout(() => {
+        location.hash = "Ground-Floor";
+      }, 5500);
       return () => clearTimeout(t);
     }
   }, [enter]);
   return (
-    <main className={"tour " + (room ? "inside " : "") + (day ? "day" : "")}>
-      <div
-        key={room}
-        className="plate"
-        role="img"
-        aria-label={room ? names[room] : identity.description}
-        style={{
-          backgroundImage: room
-            ? undefined
-            : "url(" + identity.first + "), url(/images/house.webp)",
-        }}
-      />
-      {!room && motion && !enter && <Water />}
-      <div className="shade" />
-      <header>
-        <button className="brand" onClick={() => go(0)} aria-label="Entrance">
-          <svg
-            viewBox="0 0 44 48"
-            width="42"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-          >
-            <path d="M22 2 41 13v22L22 46 3 35V13zM3 13l19 11 19-11M22 24v22M12 18l19-11M12 18v11l10 6m10-16v11l9 5" />
-          </svg>
-          Sandesh Kumar
-        </button>
-        <nav>
-          {[0, 1, 3, 8].map((i) => (
-            <button
-              key={i}
-              aria-current={room === i ? "page" : undefined}
-              onClick={() => go(i)}
+    <>
+      {walking && (
+        <div
+          aria-hidden
+          style={{ height: "calc(100vh + " + end * 85 + "svh)" }}
+        />
+      )}
+      <main
+        className={
+          "tour " + (room ? "inside walking " : "") + (day ? "day" : "")
+        }
+        data-stage={
+          walking
+            ? view.scope > 0.5
+              ? "telescope"
+              : view.inside
+                ? "room"
+                : "hall"
+            : "entrance"
+        }
+      >
+        <div
+          key={room}
+          className="plate"
+          role="img"
+          aria-label={room ? names[room] : identity.description}
+          style={{
+            backgroundImage: room
+              ? undefined
+              : "url(" + identity.first + "), url(/images/house.webp)",
+          }}
+        />
+        {!room && motion && !enter && <Water />}
+        <div className="shade" />
+        <header>
+          <button className="brand" onClick={() => go(0)} aria-label="Entrance">
+            <svg
+              viewBox="0 0 44 48"
+              width="42"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
             >
-              {i === 1 ? "About" : topics[i]}
-            </button>
-          ))}
-        </nav>
-        <div className="tools">
-          <button
-            title="Terminal"
-            aria-label="Terminal"
-            onClick={() => openPanel("Terminal")}
-          >
-            <Icon id="terminal" />
+              <path d="M22 2 41 13v22L22 46 3 35V13zM3 13l19 11 19-11M22 24v22M12 18l19-11M12 18v11l10 6m10-16v11l9 5" />
+            </svg>
+            Sandesh Kumar
           </button>
-          <button
-            aria-label="Switch lighting"
-            title="Switch lighting"
-            aria-pressed={day}
-            onClick={() => setDay(!day)}
-          >
-            <Icon id="sun" />
-          </button>
-          <button className="plan" onClick={() => openPanel("Floor plan")}>
-            <Icon id="map" />
-            Floor Plan
-          </button>
-        </div>
-      </header>
-      {room ? (
-        <Panels motion={motion} focus={panel} {...{ room, openPanel, go }} />
-      ) : (
-        <section className="intro">
-          <small>Sandesh Kumar</small>
-          <h1>
-            The Architecture
-            <br />
-            of <em>Me.</em>
-          </h1>
-          <h3>{role.replace("|", "  /  ")}</h3>
-          <p>
-            A collection of everything I have learned,
-            <br /> built and experienced.
-          </p>
-          <div className="actions">
+          <nav>
+            {[0, 1, 3, 8].map((i) => (
+              <button
+                key={i}
+                aria-current={room === i ? "page" : undefined}
+                onClick={() => go(i)}
+              >
+                {i === 1 ? "About" : topics[i]}
+              </button>
+            ))}
+          </nav>
+          <div className="tools">
             <button
-              className="primary"
-              onClick={() =>
-                motion && !document.querySelector("canvas[data-unavailable]")
-                  ? setEnter(true)
-                  : go(1)
-              }
+              title="Terminal"
+              aria-label="Terminal"
+              onClick={() => openPanel("Terminal")}
             >
-              Explore My World <Icon id="arrow" />
+              <Icon id="terminal" />
             </button>
-            <Link prefetch={false} href="/resume">
-              <Icon id="file" />
-              Quick Resume
-            </Link>
+            <button
+              aria-label="Switch lighting"
+              title="Switch lighting"
+              aria-pressed={day}
+              onClick={() => setDay(!day)}
+            >
+              <Icon id="sun" />
+            </button>
+            <button className="plan" onClick={() => openPanel("Floor plan")}>
+              <Icon id="map" />
+              Floor Plan
+            </button>
           </div>
-        </section>
-      )}
-      <footer>
-        <span>
-          <Icon id="pin" />
-          Bhubaneswar, India
-        </span>
-        <div className="step">
-          <button aria-label="Previous room" onClick={() => go(room - 1)}>
-            <Icon id="arrow" />
-          </button>
-          <b>0{room + 1}</b>
-          <i
-            style={{
-              background:
-                "linear-gradient(to right,var(--gold) " +
-                ((room + 1) * 100) / 9 +
-                "%,#ffffff52 0)",
-            }}
-          />
-          09
-          <button aria-label="Next room" onClick={() => go(room + 1)}>
-            <Icon id="arrow" />
-          </button>
-        </div>
-      </footer>
-      {enter && (
-        <div className="entry">
-          <Door done={() => go(1)} />
-          <button autoFocus onClick={() => go(1)}>
-            Skip →
-          </button>
-        </div>
-      )}
-      <dialog ref={dialog} onCancel={() => openPanel("")}>
-        <button
-          aria-label="Close"
-          className="close"
-          onClick={() => openPanel("")}
-        >
-          ×
-        </button>
-        {panel && (
-          <Panels key={panel} {...{ room, visited, panel, openPanel, go }} />
+        </header>
+        {room ? (
+          <>
+            {view.travel > 0.55 && (
+              <div
+                className="room-layer"
+                inert={!view.inside || view.scope > 0.5}
+                style={{
+                  opacity: motion
+                    ? Math.min(1, Math.max(0, (view.travel - 0.76) / 0.16))
+                    : Number(view.inside),
+                }}
+              >
+                <Panels
+                  motion={motion}
+                  focus={panel}
+                  {...{ room, go }}
+                  openPanel={(label) =>
+                    room === 8 && label === "Future"
+                      ? scrollToPosition(end)
+                      : openPanel(label)
+                  }
+                />
+              </div>
+            )}
+            <Walk position={position} motion={motion} go={go} />
+          </>
+        ) : (
+          <section className="intro">
+            <small>Sandesh Kumar</small>
+            <h1>
+              The Architecture
+              <br />
+              of <em>Me.</em>
+            </h1>
+            <h3>{role.replace("|", "  /  ")}</h3>
+            <p>
+              A collection of everything I have learned,
+              <br /> built and experienced.
+            </p>
+            <div className="actions">
+              <button
+                className="primary"
+                onClick={() =>
+                  motion && !document.querySelector("canvas[data-unavailable]")
+                    ? setEnter(true)
+                    : go(1)
+                }
+              >
+                Explore My World <Icon id="arrow" />
+              </button>
+              <Link prefetch={false} href="/resume">
+                <Icon id="file" />
+                Quick Resume
+              </Link>
+            </div>
+          </section>
         )}
-      </dialog>
-    </main>
+        <footer>
+          <span>
+            <Icon id="pin" />
+            Bhubaneswar, India
+          </span>
+          <div className="step">
+            <button aria-label="Previous room" onClick={() => go(room - 1)}>
+              <Icon id="arrow" />
+            </button>
+            <b>0{room + 1}</b>
+            <i
+              style={{
+                background:
+                  "linear-gradient(to right,var(--gold) " +
+                  ((room + 1) * 100) / 9 +
+                  "%,#ffffff52 0)",
+              }}
+            />
+            09
+            <button aria-label="Next room" onClick={() => go(room + 1)}>
+              <Icon id="arrow" />
+            </button>
+          </div>
+        </footer>
+        {enter && (
+          <div className="entry">
+            <Door
+              done={() => {
+                location.hash = "Ground-Floor";
+              }}
+            />
+            <button autoFocus onClick={() => go(1)}>
+              Skip →
+            </button>
+          </div>
+        )}
+        <dialog ref={dialog} onCancel={() => openPanel("")}>
+          <button
+            aria-label="Close"
+            className="close"
+            onClick={() => openPanel("")}
+          >
+            ×
+          </button>
+          {panel && (
+            <Panels key={panel} {...{ room, visited, panel, openPanel, go }} />
+          )}
+        </dialog>
+      </main>
+    </>
   );
 }

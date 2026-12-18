@@ -4,7 +4,10 @@ import { useLayoutEffect, useRef, useMemo } from "react";
 import { Group } from "three";
 import gsap from "gsap";
 function Entry({ done }: { done: () => void }) {
-  const [villa, inside] = useTexture(["/images/house.webp", "/images/1.webp"]);
+  const [villa, inside] = useTexture([
+    "/images/house.webp",
+    "/images/hall.webp",
+  ]);
   const plaque = useGLTF("/models/plate.glb");
   const door = useMemo(() => {
     const t = villa.clone();
