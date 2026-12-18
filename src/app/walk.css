@@ -349,3 +349,9 @@ body:has(dialog[open]) {
   bottom: auto;
   top: 13%;
 }
+.walking footer {
+  pointer-events: none;
+}
+.walking footer button {
+  pointer-events: auto;
+}
