@@ -249,6 +249,11 @@ export default function Home() {
             <div className="signature">
               <h1>Sandesh Kumar</h1>
               <p>AI &amp; Backend Engineer</p>
+              <div className="lede">
+                Every room has a story.
+                <br />
+                Every project has a purpose.
+              </div>
             </div>
           ) : (
             <button

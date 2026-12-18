@@ -196,3 +196,47 @@ dialog.plan-sheet .dollhouse button {
   min-width: 40px;
   min-height: 44px;
 }
+.signature {
+  position: absolute;
+  left: 0;
+  top: 38dvh;
+  transform: translateY(-50%);
+  text-shadow: 0 2px 18px #000;
+}
+[data-stage="entrance"] header {
+  justify-content: flex-end;
+}
+.signature h1 {
+  font-size: clamp(38px, 6.7vw, 130px);
+}
+.signature p {
+  color: #e3c9a6;
+  letter-spacing: 0.04em;
+  margin-top: 8px;
+}
+.lede {
+  margin-top: clamp(18px, 3.5vh, 42px);
+  padding-left: 16px;
+  border-left: 1px solid #d2ae73;
+  font:
+    italic clamp(16px, 1.7vw, 32px)/1.35 Georgia,
+    serif;
+  color: #ede7de;
+}
+@media (max-aspect-ratio: 1/1) {
+  .signature {
+    top: 32dvh;
+    width: 49vw;
+  }
+  .signature h1 {
+    font-size: 10vw;
+    line-height: 0.94;
+  }
+  .signature p {
+    font-size: 3vw;
+  }
+  .lede {
+    font-size: clamp(13px, 3vw, 18px);
+    padding-left: 8px;
+  }
+}

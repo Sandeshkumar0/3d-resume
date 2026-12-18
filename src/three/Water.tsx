@@ -31,12 +31,12 @@ void main(){
  // Keep the ripple at the rim so the two faces never overlap at the pointer.
  vec2 face=vec2(.718,.776);
  vec2 pointerUV=(hoverPoint.xy-anchor)*size+anchor;
- float nearFace=1.-smoothstep(.43,.49,length((pointerUV-face)*vec2(1.778,1.)));
- float head=1.-smoothstep(1.,1.23,length((uv-face)/vec2(.115,.223)));
- float spot=max(head*nearFace,1.-smoothstep(.222,.275,dist+.007*height))*hoverPoint.z;
+ float nearFace=1.-smoothstep(.18,.25,length((pointerUV-face)*vec2(1.778,1.)));
+ float head=1.-smoothstep(1.,1.14,length((uv-face)/vec2(.079,.153)));
+ float spot=max(head*nearFace,1.-smoothstep(.092,.139,dist+.007*height))*hoverPoint.z;
  bend*=1.-spot;
  vec2 colorUV=(uv-vec2(.718,.776))*.87+vec2(.677,.78);
- vec3 col=mix(texture2D(a,uv+bend).rgb,texture2D(b,colorUV-bend).rgb,max(spot,smoothstep(.016,.68,mask)));
+ vec3 col=mix(texture2D(a,uv+bend).rgb,texture2D(b,colorUV-bend).rgb,max(spot,smoothstep(.055,1.3,mask)));
  gl_FragColor=vec4(col+(1.-spot)*(.09*pow(max(0.,dot(normalize(vec3(slope,1.)),normalize(vec3(.5,.6,.8)))),18.)*min(mask,1.)+.012*height),1.);
  #include <colorspace_fragment>
 }`;
