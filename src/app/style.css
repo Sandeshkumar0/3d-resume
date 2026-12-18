@@ -737,3 +737,100 @@ dialog .map button:nth-child(3):not(.close) {
 .mark:hover {
   z-index: 3;
 }
+dialog:has(.shell) {
+  padding: 0;
+  background: #101318;
+  border: 1px solid #40434a;
+  width: min(94vw, 790px);
+  border-radius: 12px;
+}
+dialog:has(.shell) .close {
+  top: 6px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: none;
+}
+.shell {
+  font:
+    14px/1.65 "JetBrains Mono Variable",
+    monospace;
+  overflow-wrap: anywhere;
+  color: #eceff5;
+}
+.shell .bar {
+  background: #262a31;
+  padding: 13px 18px;
+  color: #e2e2ea;
+  font-size: 12px;
+}
+.shell .bar:first-letter,
+.shell .error {
+  color: #ff9285;
+}
+.shell .bar span,
+.shell p b {
+  color: #ffd287;
+}
+.shell .prompt,
+.shell .bar b {
+  color: #80df9b;
+}
+.shell .prompt span {
+  color: #8ebfff;
+}
+.shell .session {
+  padding: 20px;
+  height: min(55dvh, 410px);
+  overflow: auto;
+}
+.shell .commands {
+  display: flex;
+  gap: 0 18px;
+  flex-wrap: wrap;
+  margin: 10px 0 18px;
+}
+dialog .shell button:not(.close),
+dialog .shell input {
+  padding: 0;
+  border: 0;
+  background: none;
+  margin: 0;
+  font: inherit;
+  border-radius: 0;
+  color: #82dfeb;
+}
+dialog .shell button:not(.close) {
+  min-height: 36px;
+}
+.shell button:hover {
+  text-decoration: underline;
+}
+.shell form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+dialog .shell input {
+  flex: 1;
+  min-width: 88px;
+  outline-offset: 2px;
+  color: #fff;
+  caret-color: #80df9b;
+}
+dialog .shell p {
+  font: inherit;
+  margin: 10px 0 16px;
+  color: #bed1e5;
+}
+@media (max-width: 560px) {
+  .shell {
+    font-size: 12px;
+  }
+  .shell .session {
+    padding: 12px;
+  }
+  .shell .bar {
+    font-size: 10px;
+  }
+}

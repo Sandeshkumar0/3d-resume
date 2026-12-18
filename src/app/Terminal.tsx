@@ -1,52 +1,95 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sections, pdf } from "../data/resume";
-export function Terminal() {
-  const [result, set] = useState("help");
-  const valid = Object.hasOwn(sections, result);
+const commands = [...Object.keys(sections), "resume", "help", "clear"];
+function Prompt() {
   return (
-    <>
-      <small>Portfolio terminal</small>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          set(
-            String(new FormData(e.currentTarget).get("cmd"))
-              .trim()
-              .toLowerCase(),
-          );
-          e.currentTarget.reset();
-        }}
-      >
-        <input
-          name="cmd"
-          aria-label="Command"
-          placeholder="Type help"
-          autoComplete="off"
-        />
-      </form>
-      <div aria-live="polite" className="font-mono">
-        {result === "help" ? (
-          [...Object.keys(sections), "resume", "clear"].map((k) => (
-            <button key={k} onClick={() => set(k)}>
-              {k}
-            </button>
-          ))
-        ) : result === "resume" ? (
-          <a href={pdf} download>
-            Download resume ↓
-          </a>
-        ) : valid ? (
-          sections[result].map((e) => (
-            <p key={e.title}>
-              {e.title}
-              <br />
-              {e.body}
-            </p>
-          ))
-        ) : result === "clear" ? null : (
-          "Unknown command. Type help."
-        )}
+    <span className="prompt">
+      sandesh@portfolio<span>:~/resume</span> ${" "}
+    </span>
+  );
+}
+export function Terminal() {
+  const [history, set] = useState(["help"]);
+  const input = useRef<HTMLInputElement>(null);
+  const cursor = useRef(1);
+  useEffect(() => {
+    input.current?.focus({ preventScroll: true });
+    input.current?.scrollIntoView({ block: "nearest" });
+  }, [history]);
+  function run(value: string) {
+    const cmd = value.trim().toLowerCase().replace(/^\//, "");
+    if (!cmd) return;
+    const next = cmd === "clear" ? [] : [...history.slice(-29), cmd];
+    cursor.current = next.length;
+    set(next);
+    if (input.current) input.current.value = "";
+  }
+  return (
+    <div className="shell">
+      <div className="bar">
+        ● <span>●</span> <b>●</b>　sandesh@portfolio: ~/resume
       </div>
-    </>
+      <div className="session">
+        <div role="log">
+          {history.map((cmd, i) => (
+            <div key={i}>
+              <Prompt />/{cmd}
+              {cmd === "help" ? (
+                <div className="commands">
+                  {commands.map((c) => (
+                    <button key={c} onClick={() => run(c)}>
+                      /{c}
+                    </button>
+                  ))}
+                </div>
+              ) : cmd === "resume" ? (
+                <p>
+                  <a href={pdf} download>
+                    Download résumé ↓
+                  </a>
+                </p>
+              ) : Object.hasOwn(sections, cmd) ? (
+                sections[cmd].map((e) => (
+                  <p key={e.title}>
+                    <b>{e.title}</b>
+                    <br />
+                    {e.body}
+                  </p>
+                ))
+              ) : (
+                <p className="error">Command not found. Try /help.</p>
+              )}
+            </div>
+          ))}
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(input.current!.value);
+          }}
+        >
+          <Prompt />
+          <input
+            ref={input}
+            aria-label="Command"
+            autoComplete="off"
+            placeholder="/help"
+            spellCheck={false}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+                cursor.current = Math.min(
+                  history.length,
+                  Math.max(0, cursor.current + (e.key === "ArrowUp" ? -1 : 1)),
+                );
+                e.currentTarget.value = history[cursor.current]
+                  ? "/" + history[cursor.current]
+                  : "";
+              }
+            }}
+          />
+        </form>
+      </div>
+    </div>
   );
 }
