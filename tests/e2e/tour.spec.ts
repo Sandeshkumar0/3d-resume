@@ -85,12 +85,15 @@ test("localized ripple, damping, touch and entry cleanup", async ({
   p.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text().slice(0, 300));
   });
+  await p.clock.install();
   await p.goto("/");
   const water = p.locator("canvas");
   await water.waitFor();
   await p.waitForTimeout(850);
+  await p.clock.pauseAt(new Date(Date.now() + 60000));
   const before = await p.screenshot({ path: "test-results/desktop.png" });
   await p.mouse.move(800, 350);
+  await p.clock.runFor(32);
   await expect(water).toHaveCSS("opacity", "1");
   const after = await p.screenshot();
   async function change(left: number) {
@@ -105,13 +108,20 @@ test("localized ripple, damping, touch and entry cleanup", async ({
   }
   expect(await change(740)).toBeGreaterThan(1);
   expect(await change(10)).toBeLessThan(2);
+  await p.clock.fastForward(2100);
   await expect(water).toHaveCSS("opacity", "0");
   await p.touchscreen.tap(820, 370);
+  await p.clock.runFor(32);
   await expect(water).toHaveCSS("opacity", "1");
+  await p.clock.resume();
   await p.getByText("Explore My World").click();
   await expect(p.getByText("Skip →")).toBeVisible();
   await expect(p.locator("h1")).toHaveText("Living Room", { timeout: 10000 });
-  await expect(p.locator("canvas")).toHaveCount(0);
+  await expect(p.locator(".entry canvas,main > canvas")).toHaveCount(0);
+  await expect(p.locator(".room-view")).toHaveAttribute(
+    "data-rendered",
+    "true",
+  );
   await p.close();
 });
 test("skip entry and walk through a cache miss", async ({ page }) => {
@@ -128,4 +138,37 @@ test("skip entry and walk through a cache miss", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Database", exact: true }),
   ).toHaveCount(0);
+});
+test("room camera tracks anchors and releases the previous canvas", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#Living-Room");
+  for (const [i, name] of names.slice(1).entries()) {
+    await expect(page.locator("h1")).toHaveText(name);
+    const scene = page.locator(".room-view");
+    await expect(scene).toHaveAttribute("data-rendered", "true", {
+      timeout: 15000,
+    });
+    await expect(page.locator("canvas")).toHaveCount(1);
+    if (i === 0 || i === 2 || i === 5) {
+      await page.waitForTimeout(850);
+      await page.screenshot({ path: "test-results/room-" + (i + 1) + ".jpg" });
+    }
+    if (!i) {
+      const mark = page.locator(".mark").first();
+      const left = await mark.evaluate((el) => el.style.left);
+      await page.mouse.move(1110, 320);
+      await expect
+        .poll(() => mark.evaluate((el) => el.style.left))
+        .not.toBe(left);
+      await mark.click();
+      await expect(scene).toHaveAttribute("data-focus", "About");
+      await page.keyboard.press("Escape");
+      await expect(scene).toHaveAttribute("data-focus", "");
+    }
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(page.locator(".room-view")).toHaveCount(0);
 });
