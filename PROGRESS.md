@@ -37,3 +37,7 @@ All phases below share one remote blocker. The empty workspace had no checkout. 
 ## Room frames and school timeline
 
 Added the owner-confirmed 2020 and 2022 entries, five stair stops and eight motivational inscriptions. Replaced object markers and detail dialogs with inline frames. Verified a production build, five unit tests and eight Chromium tests. Inspected desktop, 915 × 800 and phone screenshots. Private preview refreshed on port 3000. GitHub repository creation remains blocked by access.
+
+## Public repository and CI
+
+Published all 45 original commits to Sandeshkumar0/3d-resume. Generate Next.js types before standalone type checking so clean runners recognize fetch revalidation options.
