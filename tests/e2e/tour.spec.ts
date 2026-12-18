@@ -49,7 +49,7 @@ test("reduced motion tour, object details and keyboard", async ({ page }) => {
   await page.getByRole("button", { name: "Floor Plan" }).click();
   await page.getByText(/03 Engineering Lab/).click();
   await page.getByRole("button", { name: "Terminal" }).click();
-  await page.getByLabel("Command").fill("projects");
+  await page.getByLabel("Command").fill("/projects");
   await page.keyboard.press("Enter");
   await expect(page.locator("dialog")).toContainText("VendorLink");
 });
@@ -288,4 +288,38 @@ test("minimal portrait and furnished plan open every room", async ({
     await expect(page.locator("h1")).toHaveText(name);
     await expect(page.locator("footer,.continue")).toHaveCount(0);
   }
+});
+test("wall mounts, direct résumé and shell history at tablet width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 950, height: 818 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#Ground-Floor");
+  await expect(page.locator(".hall-title")).toHaveText("Ground floor");
+  await expect(page.locator("header a[download]")).toHaveAttribute(
+    "href",
+    "/documents/Sandesh-Kumar.pdf",
+  );
+  await page.getByLabel("Terminal").click();
+  const command = page.getByLabel("Command");
+  await command.fill("/experience");
+  await command.press("Enter");
+  await expect(page.getByRole("log")).toContainText("Tata Steel");
+  await command.press("ArrowUp");
+  await expect(command).toHaveValue("/experience");
+  await command.fill("/clear");
+  await command.press("Enter");
+  await expect(page.getByRole("log")).toBeEmpty();
+  await command.press("Escape");
+  for (const name of names.slice(1)) {
+    await page.goto("/#" + name.replaceAll(" ", "-"));
+    await expect(page.locator("h1")).toHaveText(name);
+    const frame = await page.locator(".folio").boundingBox(),
+      scene = await page.locator(".scene-photo").boundingBox();
+    expect(frame!.y).toBeGreaterThan(scene!.y);
+    expect(frame!.y + frame!.height).toBeLessThan(scene!.y + scene!.height);
+  }
+  await page.goto("/#Trophy-Room");
+  await page.getByRole("button", { name: "Smart India Hackathon" }).click();
+  await expect(page.locator(".print")).toContainText("Smart India Hackathon");
 });
