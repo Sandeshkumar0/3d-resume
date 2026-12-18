@@ -49,3 +49,7 @@ Reviewed all eight room views in Chromium at 950 × 818. The first wheel movemen
 ## Fitted room artwork and personal album
 
 Reduced the pointer and face reveals, moved the introduction toward mid-page and added the portfolio tagline. Removed secondary room headings. Attached room inscriptions to their image surfaces and linked the living room album to the introduction and internships. Added page turns for education and personal history. Reviewed eight room screenshots. A telescope CSS class initially interfered with room width and clicks. Isolated the room projection, added a regression check and passed the ten-test Chromium suite.
+
+## Illustrated journal
+
+Added an illustrated opening page to each room, with the approved portrait for the introduction. Created original paper grain and compass artwork and a curved page-turn effect. Checked eight chapters at 913 × 862 and the introduction at 390 × 844 and 1366 × 768. Fixed year wrapping after screenshot review and verified the new responsive regression in Chromium.
