@@ -1,3 +1,4 @@
+import { end, starts, years } from "../../src/data/walk";
 import { test, expect } from "@playwright/test";
 import { names } from "../../src/data/resume";
 import sharp from "sharp";
@@ -20,30 +21,33 @@ test("reduced motion tour, object details and keyboard", async ({ page }) => {
   await page.getByRole("button", { name: "Explore My World" }).click();
   for (const room of names.slice(1)) {
     await expect(page.locator("h1")).toHaveText(room);
-    await page.locator(".mark").first().click();
-    if (room === "Rooftop") {
-      await expect(page.locator(".scope h2")).toHaveText("The next chapter");
-      await page.getByText(/Back to terrace/).click();
-      await expect(page.locator(".scope")).toHaveCount(0);
-      await page.locator(".mark").nth(1).click();
-    }
-    await expect(page.locator("dialog h2").first()).toBeVisible();
+    await expect(page.locator(".inscription strong")).not.toBeEmpty();
+    await page.locator(".inscription").click();
+    await expect(page.locator(".paper")).toBeVisible();
+    await expect(page.locator("dialog")).not.toBeVisible();
+    await expect(page.locator(".paper")).not.toContainText("+");
+    await expect(page.locator(".paper a[download]")).toHaveAttribute(
+      "href",
+      /pdf$/,
+    );
     if (room === "Engineering Lab") {
-      await expect(page.locator("dialog")).toContainText("eUdyaan");
+      await expect(page.locator(".paper")).toContainText("eUdyaan");
       await page.getByText("REST request", { exact: true }).click();
-      await expect(page.locator("dialog")).toContainText("feeds");
+      await expect(page.locator(".print")).toContainText("feeds");
+      await page
+        .getByLabel("Choose entry")
+        .selectOption({ label: "9 / 9 · GitHub" });
+      await expect(page.locator(".print")).toContainText(
+        /unavailable|contributions/,
+        { timeout: 15000 },
+      );
     }
-    await page.keyboard.press("Escape");
+    await page.getByText(/Back to room/).click();
+    await expect(page.locator(".inscription")).toBeVisible();
     await page.keyboard.press("ArrowRight");
   }
   await page.getByRole("button", { name: "Floor Plan" }).click();
   await page.getByText(/03 Engineering Lab/).click();
-  await page.getByRole("button", { name: "GitHub", exact: true }).click();
-  await expect(page.locator("dialog")).toContainText(
-    /unavailable|contributions/,
-    { timeout: 15000 },
-  );
-  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Terminal" }).click();
   await page.getByLabel("Command").fill("projects");
   await page.keyboard.press("Enter");
@@ -76,9 +80,9 @@ test("mobile no WebGL", async ({ page }) => {
   await page.getByRole("button", { name: "Explore My World" }).click();
   await expect(page.locator("h1")).toHaveText("Living Room");
   await page.screenshot({ path: "test-results/interior.jpg" });
-  await page.getByText(/View objects/).click();
-  await page.locator("dialog").getByText("Journey").click();
-  await expect(page.locator("dialog")).toContainText("KIIT");
+  await page.locator(".inscription").click();
+  await page.getByLabel("Choose entry").selectOption("4");
+  await expect(page.locator(".print")).toContainText("KIIT");
 });
 test("localized ripple, damping, touch and entry cleanup", async ({
   browser,
@@ -145,9 +149,13 @@ test("skip entry and walk through a cache miss", async ({ page }) => {
   await page.getByText("Skip →").click();
   await expect(page.locator("h1")).toHaveText("Living Room");
   await page.goto("/#Server-Room");
-  await page.getByRole("button", { name: "Backend", exact: true }).click();
+  await page.locator(".inscription").click();
+  await page.getByLabel("Choose entry").selectOption("6");
+  await expect(page.locator(".print")).toContainText("Follow a request", {
+    timeout: 15000,
+  });
   await page.getByRole("button", { name: "Database", exact: true }).click();
-  await expect(page.locator("dialog")).toContainText("refresh the cache");
+  await expect(page.locator(".print")).toContainText("refresh the cache");
   await page.getByText(/Cache miss/).click();
   await expect(
     page.getByRole("button", { name: "Database", exact: true }),
@@ -171,16 +179,14 @@ test("room camera tracks anchors and releases the previous canvas", async ({
       await page.screenshot({ path: "test-results/room-" + (i + 1) + ".jpg" });
     }
     if (!i) {
-      const mark = page.locator(".mark").first();
-      const left = await mark.evaluate((el) => el.style.left);
-      await page.mouse.move(1110, 320);
-      await expect
-        .poll(() => mark.evaluate((el) => el.style.left))
-        .not.toBe(left);
-      await mark.click();
-      await expect(scene).toHaveAttribute("data-focus", "About");
+      await page.locator(".inscription").click();
+      await expect(scene).toHaveAttribute("data-focus", "1", {
+        timeout: 15000,
+      });
       await page.keyboard.press("Escape");
-      await expect(scene).toHaveAttribute("data-focus", "");
+      await expect(scene).toHaveAttribute("data-focus", "0", {
+        timeout: 15000,
+      });
     }
     await page.keyboard.press("ArrowRight");
   }
@@ -205,7 +211,7 @@ test("scroll approaches doors, backs out, climbs and reaches goals", async ({
           ),
         { timeout: 20000 },
       )
-      .toBeCloseTo((p / 29) * 100, 1);
+      .toBeCloseTo((p / end) * 100, 1);
   };
   await page.screenshot({ path: "test-results/ground.jpg" });
   await move(0.58);
@@ -213,39 +219,50 @@ test("scroll approaches doors, backs out, climbs and reaches goals", async ({
   await page.screenshot({ path: "test-results/doors.jpg" });
   await move(1.2);
   await expect(page.locator("h1")).toHaveText("Living Room");
-  await move(3);
+  await move(starts[1]);
   await expect(page.locator(".foyer")).toBeVisible();
-  await move(10.3);
-  await expect(page.locator(".chapter")).toContainText("Tata Steel");
-  await move(12.7);
-  await expect(page.locator(".chapter")).toContainText("Smart India");
-  await move(17.7);
-  await expect(page.locator(".stairwell canvas")).toBeVisible();
-  await expect(page.locator(".chapter")).toContainText("Tata Steel");
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: "test-results/stairs.jpg" });
-  await move(18.7);
-  await expect(page.locator(".chapter")).toContainText("Emesys");
-  await move(20);
+  await move(starts[3] + 2);
+  await expect(page.locator(".paper")).toContainText("Tata Steel");
+  await move(starts[3] + 3.3);
+  await expect(page.locator(".paper")).toContainText("Domain Coordinator");
+  const base = starts[4];
+  await move(base + 1.1);
+  await page.screenshot({ path: "test-results/gallery.jpg" });
+  await move(base + 2);
+  await expect(page.locator(".years li")).toHaveCount(5);
+  await expect(page.locator(".paper")).toContainText(
+    "Paradise Children Academy",
+  );
+  await page.screenshot({ path: "test-results/reading.jpg" });
+  await move(base + 3.7);
+  await expect(page.locator(".inscription")).toBeVisible();
+  for (const [i, year] of years.entries()) {
+    await move(base + 4.6 + i * 1.05);
+    await expect(page.locator(".landing")).toContainText(year);
+    await expect(page.locator(".riser[aria-current]")).toContainText(year);
+    await page.screenshot({ path: "test-results/stair-" + i + ".jpg" });
+  }
+  await move(starts[5]);
   await expect(page.locator(".hall-title")).toContainText("Upper floor");
-  await move(27.1);
-  await page.getByRole("button", { name: "Future" }).click();
+  await move(starts[7] + 1.1);
+  await page.getByRole("button", { name: /Look through telescope/ }).click();
   await expect(page.locator("main")).toHaveAttribute(
     "data-stage",
     "telescope",
     { timeout: 15000 },
   );
-  await move(29);
+  await move(end);
   await expect(page.locator(".scope")).toContainText("distributed systems");
-  await page.screenshot({ path: "test-results/telescope.jpg" });
-  await move(27.1);
-  await expect(page.locator(".scope")).toHaveCount(0);
+  await page.setViewportSize({ width: 915, height: 800 });
+  await page.waitForTimeout(400);
+  await move(base + 1.11);
+  await page.screenshot({ path: "test-results/tablet.jpg" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(500);
-  await move(17.8);
+  await page.waitForTimeout(400);
+  await move(base + 2);
+  await page.screenshot({ path: "test-results/phone-frame.jpg" });
+  await move(base + 7.8);
   await page.screenshot({ path: "test-results/phone-stairs.jpg" });
-  await move(29);
-  await page.screenshot({ path: "test-results/phone-goals.jpg" });
 });
 test("minimal portrait and furnished plan open every room", async ({
   page,
