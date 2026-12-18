@@ -347,3 +347,29 @@ test("album pages and room artwork stay on their surfaces", async ({
     /KIIT|DAV Public School/,
   );
 });
+test("album spread, phone layout and unbroken timeline dates", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 913, height: 862 });
+  await page.goto("/#Memory-Gallery");
+  await page.locator(".inscription").click();
+  await expect(page.locator(".years b")).toHaveCount(5);
+  for (const year of await page.locator(".years b").all()) {
+    await expect(year).toHaveCSS("white-space", "nowrap");
+  }
+  await page.goto("/#Living-Room");
+  await page.getByRole("button", { name: "Open About Me book" }).click();
+  await expect(page.locator(".mount")).toHaveAttribute("data-portrait", "true");
+  await expect(page.locator(".paper")).toHaveCSS("display", "grid");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".paper")).toHaveCSS("display", "flex");
+  await page.getByLabel("Next entry").click();
+  await expect(page.locator(".print")).toContainText("Tata Steel");
+  await expect(page.locator(".turn")).toHaveCSS("opacity", "0");
+  expect(
+    await page
+      .locator(".paper")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+  ).toBe(true);
+});
