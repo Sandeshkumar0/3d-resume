@@ -11,7 +11,7 @@ import {
   starts,
 } from "../data/walk";
 import { names, topics, goals } from "../data/resume";
-import Link from "next/link";
+
 const Stairs = dynamic(() => import("../three/Stairs"), { ssr: false });
 const centers = [19.8, 41.1, 62.3, 83.75];
 export function scrollToPosition(p: number) {
@@ -107,7 +107,6 @@ export function Walk({
             className="hall-title"
             style={{ opacity: 1 - ease(travel / 0.52) }}
           >
-            <small>{floor ? "Level 02" : "Level 01"}</small>
             <h2>{floor ? "Upper floor" : "Ground floor"}</h2>
           </div>
         </div>
@@ -186,11 +185,6 @@ export function Walk({
             <button onClick={() => go(0)}>Entrance ↑</button>
           </section>
         </div>
-      )}
-      {!inside && (
-        <Link className="hall-resume" prefetch={false} href="/resume">
-          Quick Resume ↗
-        </Link>
       )}
       <div className="walk-progress" aria-hidden>
         <i style={{ width: (position / end) * 100 + "%" }} />

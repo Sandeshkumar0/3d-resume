@@ -18,20 +18,31 @@ function Entry({ done }: { done: () => void }) {
   const pivot = useRef<Group>(null);
   const { camera, size } = useThree();
   useLayoutEffect(() => {
-    const start = Math.min(1, (1.778 * size.height) / size.width);
+    const start = Math.max(1, (1.778 * size.height) / size.width);
     const tween = gsap.timeline({ onComplete: done });
     tween
       .fromTo(
         camera.position,
         {
-          x: -0.378 + 0.19 * (1.778 - (start * size.width) / size.height),
-          y: 0.06,
+          x: -0.378,
+          y: 0.062,
           z: start,
         },
-        { x: 0, y: 0, z: 0.32, duration: 1.3, ease: "power2.inOut" },
+        {
+          x: 0,
+          y: 0,
+          z: 0.32,
+          delay: 0.42,
+          duration: 1.05,
+          ease: "power2.inOut",
+        },
       )
-      .to(pivot.current!.rotation, { y: -1.55, duration: 0.85 }, 0.85)
-      .to(camera.position, { z: -0.095, duration: 1, ease: "power2.in" }, 1.25);
+      .to(pivot.current!.rotation, { y: -1.55, duration: 0.62 }, 1.02)
+      .to(
+        camera.position,
+        { z: -0.095, duration: 0.66, ease: "power1.in" },
+        1.44,
+      );
     return () => {
       tween.kill();
       door.dispose();
@@ -64,7 +75,19 @@ function Entry({ done }: { done: () => void }) {
       />
       <mesh position={[0, 0, -0.55]}>
         <planeGeometry args={[2.9, 1.63]} />
-        <meshBasicMaterial map={inside} toneMapped={false} />
+        <meshBasicMaterial
+          map={inside}
+          toneMapped={false}
+          onBeforeCompile={(shader) => {
+            shader.uniforms.eye = { value: camera.position };
+            shader.fragmentShader =
+              "uniform vec3 eye;\n" +
+              shader.fragmentShader.replace(
+                "#include <map_fragment>",
+                "if(eye.z>.46)discard;\n#include <map_fragment>",
+              );
+          }}
+        />
       </mesh>
       <group ref={pivot} position={[0.058, 0, 0.003]}>
         <mesh position={[-0.058, 0, 0]}>

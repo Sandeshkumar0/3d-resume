@@ -4,7 +4,7 @@ import { at, end, stop } from "../data/walk";
 import "./walk.css";
 import "./portrait.css";
 import { identity } from "../data/identity";
-import Link from "next/link";
+import { pdf } from "../data/resume";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
@@ -26,7 +26,7 @@ function openPanel(panel: string) {
 }
 const icons = {
   arrow: "M3 12h18m-7-7 7 7-7 7",
-  file: "M5 2h9l5 5v15H5z M13 2v6h6 M9 12h6m-6 4h5",
+  file: "M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6",
   map: "M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17m6-14v17",
   pin: "M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   terminal: "M4 5l7 7-7 7m9 0h8",
@@ -58,6 +58,15 @@ export default function Home() {
   const view = at(position);
   const walking = room !== 0;
   const startY = useRef(0);
+  useEffect(() => {
+    if (!motion || room) return;
+    const house = new Image();
+    house.src = "/images/house.webp";
+    const timer = setTimeout(() => {
+      void import("../three/Door");
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [motion, room]);
   const explore = () => {
     if (!room && !enter && !panel) {
       if (motion && !document.querySelector("canvas[data-unavailable]"))
@@ -186,7 +195,7 @@ export default function Home() {
     if (enter) {
       const t = setTimeout(() => {
         location.hash = "Ground-Floor";
-      }, 5500);
+      }, 3600);
       return () => clearTimeout(t);
     }
   }, [enter]);
@@ -203,7 +212,7 @@ export default function Home() {
           "tour " + (room ? "inside walking " : "") + (day ? "day" : "")
         }
         onWheel={(e) => {
-          if (!e.ctrlKey && e.deltaY > 15) explore();
+          if (!e.ctrlKey && e.deltaY > 0) explore();
         }}
         onTouchStart={(e) => {
           startY.current = e.touches[0].clientY;
@@ -284,16 +293,14 @@ export default function Home() {
             </>
           )}
           <div className="shortcuts">
-            {!room && (
-              <Link
-                aria-label="Quick Resume"
-                title="Quick Resume"
-                prefetch={false}
-                href="/resume"
-              >
-                <Icon id="file" />
-              </Link>
-            )}
+            <a
+              aria-label="Download résumé PDF"
+              title="Download résumé PDF"
+              href={pdf}
+              download
+            >
+              <Icon id="file" />
+            </a>
             <button
               className="plan"
               title="Floor Plan"
@@ -330,7 +337,13 @@ export default function Home() {
               if ((e.nativeEvent as PointerEvent).pointerType !== "touch")
                 explore();
             }}
-          />
+          >
+            <span className="relief" aria-hidden="true">
+              The Architecture
+              <br />
+              of Me
+            </span>
+          </button>
         )}
         {enter && (
           <div className="entry">

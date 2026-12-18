@@ -167,3 +167,32 @@ dialog.plan-sheet .dollhouse button {
     background-position: 78.5% 32%;
   }
 }
+.tour .entry {
+  background: #090807 url(/images/house.webp) center/contain no-repeat;
+}
+.relief {
+  position: absolute;
+  bottom: 8%;
+  left: 5%;
+  text-align: left;
+  font:
+    600 clamp(29px, 5.1vw, 102px)/0.98 "Space Grotesk Variable",
+    sans-serif;
+  letter-spacing: -0.065em;
+  color: #f4e7d3;
+  transform: perspective(760px) rotateY(12deg) rotateX(5deg);
+  transform-origin: left bottom;
+  text-shadow:
+    0 1px #bfa882,
+    0 2px #a98a62,
+    -1px 3px #806240,
+    -2px 4px #60462c,
+    -3px 5px #38291a,
+    -6px 10px 16px #000;
+}
+.shortcuts a[download] {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 44px;
+}
