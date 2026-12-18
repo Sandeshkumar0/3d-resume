@@ -33,7 +33,7 @@ export const frames = [
   [47, 45, 11, 27],
   [13, 44, 10, 33],
   [47, 23, 33, 10],
-  [83.2, 59.5, 14, 9],
+  [79.8, 55.3, 4.3, 11],
 ];
 export const pages: Entry[][] = [
   [],
@@ -58,7 +58,7 @@ export const trophies: [number, number, number, number, string][] = [
   [40.5, 37, 13, 0, "Tata Steel"],
   [60.5, 37, 13, 1, "Emesys"],
   [80.5, 37, 13, 2, "Youth Red Cross"],
-  [50, 75, 25, 3, "Smart India Hackathon"],
-  [82, 74, 18, 4, "NSS & Youth Red Cross"],
+  [8, 87, 14, 3, "Smart India Hackathon"],
+  [92, 87, 14, 4, "NSS & Youth Red Cross"],
 ];
 export const album = [67.5, 84, 23, 9];

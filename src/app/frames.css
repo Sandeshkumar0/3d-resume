@@ -394,12 +394,10 @@
 }
 [data-room="8"] .inscription {
   color: #fde7bd;
-  background: #191412;
-  box-shadow: 0 0 0 0.25vw #47321e;
-  transform: translate(-50%, -50%) skewX(8deg);
+  transform: translate(-50%, -50%) skewX(-16deg) rotate(9deg);
 }
 [data-room="8"] .inscription strong {
-  font-size: min(9cqw, 22cqh);
+  font-size: min(16cqw, 17cqh);
 }
 .engraving,
 .album {
@@ -415,7 +413,7 @@
 }
 .engraving:nth-last-child(-n + 2) {
   background: linear-gradient(100deg, #a27033, #e6bc76, #a26b28);
-  font-size: 1.04vw;
+  font-size: 0.97vw;
   min-height: 2.3vw;
   box-shadow: 0 0.12vw 0.25vw #170901;
 }
@@ -529,5 +527,13 @@
   }
   :is([data-room="1"], [data-room="2"]) .print {
     width: 100%;
+  }
+}
+@media (min-aspect-ratio: 4/3) {
+  [data-room="4"] .room-caption {
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
   }
 }
