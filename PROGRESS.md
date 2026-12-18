@@ -33,3 +33,7 @@ All phases below share one remote blocker. The empty workspace had no checkout. 
 - 422fa16 adds the approved AI-assisted portrait edits and furnished overhead illustration. 2686b42 removes the logo and footer controls. 3496822 connects all eight room footprints. b523a53 covers the new interactions. 2fc2f31 aligns the mobile crop.
 - Production build, formatting, type checks, lint and four unit tests passed. Chromium verified reduced motion, static mobile fallback, localized reveal and all eight plan links. Repeated the three portrait and map cases after the crop correction. Inspected mobile, desktop and plan captures.
 - The private preview serves both portraits and the furnished plan. Followed Quick Resume to the download and compared the PDF byte for byte against the approved file. GitHub push remains pending.
+
+## Room frames and school timeline
+
+Added the owner-confirmed 2020 and 2022 entries, five stair stops and eight motivational inscriptions. Replaced object markers and detail dialogs with inline frames. Verified a production build, five unit tests and eight Chromium tests. Inspected desktop, 915 × 800 and phone screenshots. Private preview refreshed on port 3000. GitHub repository creation remains blocked by access.

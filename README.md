@@ -2,7 +2,7 @@
 
 Sandesh Kumar’s interactive portfolio. Every room has a story. Every project has a purpose.
 
-Open / for the guided tour or /resume for the standalone recruiter view. Use arrow keys, the floor plan or the room controls. Escape closes a dialog or cancels entry. On narrow displays swipe across the room or choose View objects. The rooftop email composer opens the visitor’s mail app.
+Open / for the guided tour or /resume for the standalone recruiter view. Use arrow keys, the floor plan or the room controls. Scroll or select the framed inscription to read details and follow links directly. Escape returns to the room, closes a utility dialog or cancels entry. The rooftop email composer opens the visitor’s mail app.
 
 ## Local setup
 
@@ -21,7 +21,7 @@ Open http://localhost:3000. For production run npm run build followed by npm sta
 flowchart LR
   D[Typed resume and owner profile] --> R[Static recruiter page]
   D --> E[Room exhibits]
-  E --> UI[React dialogs and terminal]
+  E --> UI[React frames and terminal]
   H[Hash history] --> Z[Zustand room state]
   Z --> UI
   Z --> W[Three GLSL hero]
@@ -70,3 +70,5 @@ After owner deployment approval, import the private repository into Vercel, sele
 Click the portrait, scroll down, or swipe up to enter the house. Use the top-right map icon to open the furnished room picker. Scroll down or swipe up to walk in, pause at any position, and reverse to retrace the route. The four door signs are direct shortcuts. The ground floor covers About, Education, Projects and Achievements. After the trophy room, the chronological staircase leads to the upper level. The rooftop telescope opens the career goals view. Direct room links, left/right keys, the floor plan and Quick Resume remain available. For a shorter route, Skip goes straight to the living room. Reduced motion keeps the content available without the continuous zoom.
 
 The document scroll range is normalized in src/data/walk.ts. Each room has an approach, reading interval and retreat. The longer trophy and staircase intervals show the verified records in order. Walk.tsx combines a perspective hallway render, paired hinged CSS door leaves and the WebGL room renderer. Stairs.tsx projects a stair reference onto a mesh with individual riser boundaries. The telescope uses a magnified skyline from the terrace render. The guided sequence uses separate views with shared controls.
+
+Each room uses a framed inscription from src/data/frames.ts. On narrow screens the inscription sits below the room image. In the Memory Gallery, select a year to jump to the corresponding step or keep scrolling to pull back and climb. The stair labels and camera share the projection calculations in src/data/steps.ts. The tour uses projected imagery with guided movement, so visitors cannot walk freely behind the frames.
