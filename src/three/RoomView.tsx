@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { surface, aspect } from "./geometry";
-import { frames } from "../data/frames";
+import { album, frames } from "../data/frames";
 
 export default function RoomView({
   room,
@@ -29,7 +29,7 @@ export default function RoomView({
     for (let i = 0; i < position.count; i++) {
       position.setXYZ(i, ...surface(room, uv.getX(i), 1 - uv.getY(i)));
     }
-    const [x, y] = frames[room];
+    const [x, y] = room === 1 ? album : frames[room];
     const point = new T.Vector3(...surface(room, x / 100, y / 100));
     let frame = 0,
       ready = false,
@@ -51,23 +51,12 @@ export default function RoomView({
     function draw(now: number) {
       frame = 0;
       const amount = Number(canvas.dataset.focus);
-      if (amount > 0) target.copy(point).multiplyScalar(0.18 * amount);
-      else target.set(pointer.x * 0.035, pointer.y * 0.02, 0);
+      if (amount > 0) target.copy(point).multiplyScalar(0.008 * amount);
+      else target.set(pointer.x * 0.007, pointer.y * 0.005, 0);
       const elapsed = lastFrame ? Math.min(now - lastFrame, 200) : 16;
       lastFrame = now;
       camera.position.lerp(target, 1 - Math.exp(-elapsed / 90));
-      camera.zoom = 1 + amount * 3.4;
-      const dx = (x / 100 - 0.5) * amount,
-        dy = (y / 100 - 0.5) * amount;
-      camera.setViewOffset(
-        1000 * aspect,
-        1000,
-        dx * 1000 * aspect,
-        dy * 1000,
-        1000 * aspect,
-        1000,
-      );
-      camera.updateProjectionMatrix();
+      // The parent lens handles magnification for both geometry and inscriptions.
       renderer.render(scene, camera);
       canvas.dataset.rendered = "true";
       if (camera.position.distanceToSquared(target) > 0.0000002) wake();

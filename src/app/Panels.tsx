@@ -12,7 +12,7 @@ import {
   github,
   type Entry,
 } from "../data/resume";
-import { exhibits, frames, pages, quotes } from "../data/frames";
+import { album, trophies, frames, pages, quotes } from "../data/frames";
 import {
   at,
   ease,
@@ -88,7 +88,19 @@ export function RoomFrame({
     scrollToPosition(
       base + 1.86 + ((release - 1.86) * (i + 0.42)) / list.length,
     );
-  const active = focus > 0.74;
+  const active = focus > 0.82;
+  const [aim, setAim] = useState(room === 1 ? album : frames[room]);
+  const [aimX, aimY] = aim;
+  function inspect(target: number[], page: number) {
+    setAim(target);
+    read(page);
+  }
+  const approachZoom = ease(focus / 0.6);
+  const zoom = 1 + 1.65 * approachZoom + 2.3 * ease((focus - 0.6) / 0.4);
+  const edge = 50 * (zoom - 1);
+  const pan = (coord: number) =>
+    Math.max(-edge, Math.min(edge, (50 - coord) * zoom * approachZoom));
+  const paperZoom = ease((focus - 0.82) / 0.18);
   const quote = quotes[room];
   const approach =
     room === 6 ? ease((local - 3.63) / 0.66) : room === 8 ? scope : 0;
@@ -101,57 +113,78 @@ export function RoomFrame({
       data-room={room}
       style={
         {
-          "--f": focus,
-          "--away": 1 - focus,
-          "--sx": x + "%",
-          "--sy": y + "%",
-          "--wall-y": (y - 50) * 0.56 + "vw",
-          "--wall-h": h * 0.56 + "vw",
-          "--sw": w + "%",
-          "--sh": h + "%",
           "--turn": shift,
         } as React.CSSProperties
       }
     >
-      <div
-        className="scene-photo"
-        style={{ backgroundImage: "url(/images/" + room + ".webp)" }}
-      >
-        {motion && <RoomView room={room} focus={focus} />}
-        {focus < 0.35 &&
-          exhibits[room].map(([left, top, width, index, title]) => (
+      <div className="scene-photo">
+        <div
+          className="room-projection"
+          style={{
+            backgroundImage: "url(/images/" + room + ".webp)",
+            transform:
+              "translate(" +
+              pan(aimX) +
+              "%," +
+              pan(aimY) +
+              "%) scale(" +
+              zoom +
+              ")",
+          }}
+        >
+          {motion && <RoomView room={room} focus={focus} />}
+          {!active && (
             <button
-              key={title}
-              className="exhibit"
+              className="folio inscription"
               style={{
-                left: left + "%",
-                top: top + "%",
-                width: width + "%",
-                opacity: 1 - focus / 0.35,
+                left: x + "%",
+                top: y + "%",
+                width: w + "%",
+                height: h + "%",
               }}
-              onClick={() => read(index)}
+              aria-label={"Read " + topics[room] + " frame"}
+              onClick={() => inspect(frames[room], 0)}
             >
-              {title}
+              <strong>{quote}</strong>
             </button>
-          ))}
-        {room === 6 && (
-          <div className="wall-dates" style={{ opacity: 1 - focus }}>
-            {["2020", "2022", "2023"].map((year, i) => (
+          )}
+          {room === 1 && !active && (
+            <button
+              className="album"
+              aria-label="Open About Me book"
+              onClick={() => inspect(album, 0)}
+            >
+              About me
+            </button>
+          )}
+          {room === 4 &&
+            !active &&
+            trophies.map(([left, top, width, i, title]) => (
               <button
-                key={year}
-                onClick={() => scrollToPosition(base + 4.6 + i * 1.05)}
+                key={title}
+                className="engraving"
+                style={{ left: left + "%", top: top + "%", width: width + "%" }}
+                onClick={() => inspect([left, top], i)}
               >
-                {year}
+                {title}
               </button>
             ))}
-          </div>
-        )}
+          {room === 6 && (
+            <div className="wall-dates" style={{ opacity: 1 - focus }}>
+              {["2020", "2022", "2023"].map((year, i) => (
+                <button
+                  key={year}
+                  onClick={() => scrollToPosition(base + 4.6 + i * 1.05)}
+                >
+                  {year}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <div className="vignette" />
       <div className="room-caption" style={{ opacity: 1 - focus }}>
-        <small>
-          0{room} / {topics[room]}
-        </small>
         <h1>{names[room]}</h1>
         {label && (
           <button
@@ -162,34 +195,29 @@ export function RoomFrame({
           </button>
         )}
       </div>
-      <section
-        className="folio"
-        style={{ opacity: 1 - shift }}
-        aria-label={topics[room]}
-        data-reading={active}
-      >
-        {!active ? (
-          <button
-            className="inscription"
-            aria-label={"Read " + topics[room] + " frame"}
-            onClick={() => read(0)}
-          >
-            <span>{topics[room]}</span>
-            <i />
-            <strong>{quote}</strong>
-          </button>
-        ) : (
+      {active && (
+        <section
+          className="folio reading"
+          aria-label={topics[room]}
+          data-reading="true"
+          style={{
+            opacity: paperZoom,
+            transform:
+              "translate(-50%,-50%) scale(" + (0.68 + 0.32 * paperZoom) + ")",
+          }}
+        >
           <div className="paper">
             <div className="folio-head">
-              <small>
-                0{room} / {topics[room]}
-              </small>
+              <small>{names[room]}</small>
               <button onClick={() => scrollToPosition(base + release + 0.68)}>
                 Back to room ↘
               </button>
             </div>
-            <blockquote>{quote}</blockquote>
+            <blockquote>{room === 1 ? "About me" : quote}</blockquote>
             <div className="print" key={selected} aria-live="polite">
+              {(room === 1 || room === 2) && (
+                <span className="leaf" aria-hidden />
+              )}
               {room === 6 ? (
                 <ol className="years">
                   {milestones.map((m, i) => (
@@ -246,8 +274,8 @@ export function RoomFrame({
             )}
             <Links />
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

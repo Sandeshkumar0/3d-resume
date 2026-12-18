@@ -15,29 +15,29 @@ import { rooms } from "./rooms";
 export const quotes = [
   "",
   "Start with the person who will use what you build.",
-  "Keep asking why, especially when the answer seems obvious.",
+  "Keep asking why.",
   "Build a small version. Test the hardest assumption first.",
   "The work matters most when someone else can use it.",
   "Design for the day a dependency fails.",
   "Carry a lesson from every step into the next.",
-  "A failed experiment is worth keeping when you know why it failed.",
-  "Choose problems that make life easier for someone else.",
+  "Learn from the failed run.",
+  "Build for a better tomorrow.",
 ];
 // Centers and sizes on the architectural reference, in percent.
 export const frames = [
   [0, 0, 0, 0],
-  [24, 37, 13, 31],
-  [50, 31, 25, 34],
-  [59, 30, 32, 23],
-  [20, 37, 15, 30],
-  [50, 40, 24, 33],
-  [13, 44, 12, 54],
-  [47, 23, 35, 17],
-  [79, 34, 25, 28],
+  [24.4, 38, 10.5, 20],
+  [50, 32, 14, 20],
+  [58.5, 29.5, 31, 20],
+  [20, 37, 12.5, 24],
+  [47, 45, 11, 27],
+  [13, 44, 10, 33],
+  [47, 23, 33, 10],
+  [83.2, 59.5, 14, 9],
 ];
 export const pages: Entry[][] = [
   [],
-  [about, goals, ...schools, school, ...experience],
+  [about, ...experience, school, ...schools, goals],
   [school, ...schools, ...books],
   [...projects, { title: "GitHub", body: "Contribution calendar" }],
   [...experience, ...awards],
@@ -53,33 +53,12 @@ export const pages: Entry[][] = [
   [goals, ...sections.contact],
 ];
 
-// Wall centre, width, linked page and short engraved title.
-export const exhibits: [number, number, number, number, string][][] = [
-  [],
-  [
-    [90.5, 36, 12, 5, "Tata Steel"],
-    [90.5, 46, 12, 6, "Emesys"],
-  ],
-  [
-    [25, 33, 16, 0, "KIIT"],
-    [75, 33, 16, 1, "DAV Public School"],
-  ],
-  [
-    [24, 54, 12, 0, "eUdyaan"],
-    [57, 54, 13, 2, "AeroDrive"],
-  ],
-  [
-    [40.5, 37, 14, 0, "Tata Steel"],
-    [60.5, 37, 14, 1, "Emesys"],
-    [80.5, 37, 14, 2, "Youth Red Cross"],
-    [32, 62, 22, 3, "Smart India Hackathon"],
-    [69, 62, 22, 4, "NSS & Youth Red Cross"],
-  ],
-  [
-    [24, 37, 16, 0, "Backend"],
-    [76, 37, 16, 4, "AI / ML"],
-  ],
-  [],
-  [[75, 36, 17, 0, rooms[7][0][3][0].title]],
-  [[79, 53, 22, 1, "Contact"]],
+// Engraving locations on the three bronze panels and two cabinet rails.
+export const trophies: [number, number, number, number, string][] = [
+  [40.5, 37, 13, 0, "Tata Steel"],
+  [60.5, 37, 13, 1, "Emesys"],
+  [80.5, 37, 13, 2, "Youth Red Cross"],
+  [50, 75, 25, 3, "Smart India Hackathon"],
+  [82, 74, 18, 4, "NSS & Youth Red Cross"],
 ];
+export const album = [67.5, 84, 23, 9];
