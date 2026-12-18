@@ -3,7 +3,7 @@ import { Request } from "./Request";
 import { Wall } from "./Wall";
 import { Terminal } from "./Terminal";
 import { useState } from "react";
-import Link from "next/link";
+
 import {
   names,
   topics,
@@ -12,7 +12,7 @@ import {
   github,
   type Entry,
 } from "../data/resume";
-import { frames, pages, quotes } from "../data/frames";
+import { exhibits, frames, pages, quotes } from "../data/frames";
 import {
   at,
   ease,
@@ -98,12 +98,15 @@ export function RoomFrame({
   return (
     <div
       className="exhibition"
+      data-room={room}
       style={
         {
           "--f": focus,
           "--away": 1 - focus,
           "--sx": x + "%",
           "--sy": y + "%",
+          "--wall-y": (y - 50) * 0.56 + "vw",
+          "--wall-h": h * 0.56 + "vw",
           "--sw": w + "%",
           "--sh": h + "%",
           "--turn": shift,
@@ -115,6 +118,22 @@ export function RoomFrame({
         style={{ backgroundImage: "url(/images/" + room + ".webp)" }}
       >
         {motion && <RoomView room={room} focus={focus} />}
+        {focus < 0.35 &&
+          exhibits[room].map(([left, top, width, index, title]) => (
+            <button
+              key={title}
+              className="exhibit"
+              style={{
+                left: left + "%",
+                top: top + "%",
+                width: width + "%",
+                opacity: 1 - focus / 0.35,
+              }}
+              onClick={() => read(index)}
+            >
+              {title}
+            </button>
+          ))}
         {room === 6 && (
           <div className="wall-dates" style={{ opacity: 1 - focus }}>
             {["2020", "2022", "2023"].map((year, i) => (
@@ -145,6 +164,7 @@ export function RoomFrame({
       </div>
       <section
         className="folio"
+        style={{ opacity: 1 - shift }}
         aria-label={topics[room]}
         data-reading={active}
       >
@@ -291,7 +311,6 @@ export function Panels({
           ))}
         </div>
         <button onClick={() => go(0)}>Entrance</button>
-        <Link href="/resume">Quick Resume ↗</Link>
       </>
     );
   return null;

@@ -299,22 +299,8 @@
     background: #100f0e;
   }
   .folio {
-    left: 50%;
-    top: calc(50% + var(--away) * min(32vh, 43vw));
-    width: calc(89% + 11% * var(--f));
-    height: calc(min(21vh, 25vw) * var(--away) + 100% * var(--f));
-  }
-  .inscription {
-    gap: 5px;
-  }
-  .inscription i {
-    display: none;
-  }
-  .inscription strong {
-    font-size: clamp(13px, 4.3vw, 22px);
-  }
-  .inscription span {
-    font-size: 10px;
+    top: calc(50% + var(--away) * var(--wall-y));
+    height: calc(var(--away) * var(--wall-h) + var(--f) * 100%);
   }
   .paper > .flex {
     font-size: 13px;
@@ -366,5 +352,61 @@
   .paper select {
     font-size: 12px;
     padding: 6px;
+  }
+}
+
+.exhibit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(125deg, #412510, #805125 48%, #472909);
+  border: 1px solid #e2ae63;
+  box-shadow:
+    0 2px 5px #160b04,
+    inset 0 0 0 2px #39210f;
+  color: #ffeccd;
+  font:
+    500 clamp(6px, 1.06vw, 21px)/1.2 Georgia,
+    serif;
+  padding: 1vw 0.35vw;
+  overflow-wrap: anywhere;
+}
+.exhibit:hover {
+  color: white;
+  border-color: white;
+}
+[data-room="4"] .exhibit:nth-of-type(-n + 3) {
+  height: 28%;
+  font-size: 1.35vw;
+}
+.folio:not([data-reading="true"]) {
+  padding: min(1vw, 1vh);
+  border-width: min(0.56vw, 0.8vh);
+  overflow: hidden;
+}
+.inscription strong {
+  font-size: min(10cqw, 14cqh);
+  text-wrap: balance;
+}
+.inscription span {
+  font-size: min(6cqw, 10cqh);
+}
+[data-room="1"] .folio,
+[data-room="6"] .folio {
+  transform: translate(-50%, -50%) perspective(65vw)
+    rotateY(calc(31deg * var(--away)));
+}
+@media (max-width: 650px) {
+  .inscription {
+    gap: 3cqh;
+  }
+  .inscription i,
+  .inscription span {
+    display: none;
+  }
+  .inscription strong {
+    font-size: min(11cqw, 16cqh);
+  }
+  .exhibit {
+    min-height: 6vw;
   }
 }
