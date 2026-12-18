@@ -13,3 +13,11 @@ All phases below share one remote blocker. The empty workspace had no checkout. 
 | 11    | 0f79f1e standalone resume, a3fcda6 navigation, 927bc45 fonts and icon | Recruiter and PDF checks passed. Manual assistive technology review pending.                                                                                                                                                                                                                                                                                                                  |
 | 12–13 | 333ea6a mobile panning and fallback, d59a1ae and 882ba80 tests        | Reviewed desktop and mobile screenshots. First sandbox build worker failed parsing TypeScript configuration. Two unrestricted production builds passed. Final lint, formatting, typecheck, 2 Vitest and 5 production Chromium cases passed. No captured console errors. Three Clock deprecation warning observed in development. Physical device profiling and GPU memory inspection pending. |
 | 14    | 116353a workflow, README, asset and progress registers                | Local verification only. GitHub Actions and Vercel unverified.                                                                                                                                                                                                                                                                                                                                |
+
+## Spatial camera revision
+
+- Added reference-camera plane intersections for all eight rooms in 5eb7bae. Each exhibit's coordinates round-trip through the projection in the unit suite.
+- RoomView uses a subdivided mesh and bounded camera movement. Projection updates the existing keyboard-accessible targets. Reduced motion and missing WebGL retain the static tour. The 1120-pixel render width limit is specific to room views.
+- Reviewed living room, lab and gallery screenshots. The first WebGL room traversal passed. The earlier real-time ripple test missed the active wave on a slower run, so the regression now samples a fixed interval after input.
+- Remaining assets and private GitHub creation permissions are unchanged.
+- Final production checks for 67d673a passed with 3 unit tests, 6 Chromium tests, lint, type checking, formatting and build. No GitHub push.
