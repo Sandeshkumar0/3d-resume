@@ -45,3 +45,7 @@ Published all 45 original commits to Sandeshkumar0/3d-resume. Generate Next.js t
 ## Entrance, terminal and room review
 
 Reviewed all eight room views in Chromium at 950 × 818. The first wheel movement shows the full exterior. The header downloads the original LaTeX PDF. Added slash commands and history, mounted quotes and linked plaques. Checked the portrait again after removing the overlap at the face. Local build, lint, type checking, five unit tests, the eight existing browser tests and the new tablet regression passed.
+
+## Fitted room artwork and personal album
+
+Reduced the pointer and face reveals, moved the introduction toward mid-page and added the portfolio tagline. Removed secondary room headings. Attached room inscriptions to their image surfaces and linked the living room album to the introduction and internships. Added page turns for education and personal history. Reviewed eight room screenshots. A telescope CSS class initially interfered with room width and clicks. Isolated the room projection, added a regression check and passed the ten-test Chromium suite.
