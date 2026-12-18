@@ -323,3 +323,27 @@ test("wall mounts, direct résumé and shell history at tablet width", async ({
   await page.getByRole("button", { name: "Smart India Hackathon" }).click();
   await expect(page.locator(".print")).toContainText("Smart India Hackathon");
 });
+test("album pages and room artwork stay on their surfaces", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#Living-Room");
+  await expect(page.locator(".room-caption small")).toHaveCount(0);
+  await expect(page.locator(".room-projection")).toHaveCSS(
+    "width",
+    await page
+      .locator(".scene-photo")
+      .evaluate((el) => getComputedStyle(el).width),
+  );
+  await page.getByRole("button", { name: "Open About Me book" }).click();
+  await expect(page.locator(".print")).toContainText("Sandesh Kumar");
+  for (const employer of ["Tata Steel", "Emesys"]) {
+    await page.getByLabel("Next entry").click();
+    await expect(page.locator(".print")).toContainText(employer);
+  }
+  await page.goto("/#Library");
+  await expect(page.locator(".inscription")).toBeVisible();
+  await expect(page.locator(".scene-photo")).not.toContainText(
+    /KIIT|DAV Public School/,
+  );
+});
