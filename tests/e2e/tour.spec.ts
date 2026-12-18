@@ -17,7 +17,7 @@ test("reduced motion tour, object details and keyboard", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("canvas")).toHaveCount(0);
-  await page.getByText("Explore My World").click();
+  await page.getByRole("button", { name: "Explore My World" }).click();
   for (const room of names.slice(1)) {
     await expect(page.locator("h1")).toHaveText(room);
     await page.locator(".mark").first().click();
@@ -36,7 +36,7 @@ test("reduced motion tour, object details and keyboard", async ({ page }) => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("ArrowRight");
   }
-  await page.getByText("Floor Plan").click();
+  await page.getByRole("button", { name: "Floor Plan" }).click();
   await page.getByText(/03 Engineering Lab/).click();
   await page.getByRole("button", { name: "GitHub", exact: true }).click();
   await expect(page.locator("dialog")).toContainText(
@@ -73,7 +73,7 @@ test("mobile no WebGL", async ({ page }) => {
   );
   await page.goto("/");
   await page.screenshot({ path: "test-results/mobile.jpg" });
-  await page.getByText("Explore My World").click();
+  await page.getByRole("button", { name: "Explore My World" }).click();
   await expect(page.locator("h1")).toHaveText("Living Room");
   await page.screenshot({ path: "test-results/interior.jpg" });
   await page.getByText(/View objects/).click();
@@ -115,12 +115,16 @@ test("localized ripple, damping, touch and entry cleanup", async ({
   expect(await change(740)).toBeGreaterThan(1);
   expect(await change(10)).toBeLessThan(2);
   await p.clock.fastForward(2100);
+  await expect(water).toHaveCSS("opacity", "1");
+  await p.screenshot({ path: "test-results/color.jpg" });
+  await p.mouse.move(-10, -10);
+  await p.clock.fastForward(2100);
   await expect(water).toHaveCSS("opacity", "0");
   await p.touchscreen.tap(820, 370);
   await p.clock.runFor(32);
   await expect(water).toHaveCSS("opacity", "1");
   await p.clock.resume();
-  await p.getByText("Explore My World").click();
+  await p.getByRole("button", { name: "Explore My World" }).click();
   await expect(p.getByText("Skip →")).toBeVisible();
   await expect(p.getByText("Ground floor", { exact: true })).toBeVisible({
     timeout: 15000,
@@ -137,7 +141,7 @@ test("localized ripple, damping, touch and entry cleanup", async ({
 test("skip entry and walk through a cache miss", async ({ page }) => {
   await page.goto("/");
   await page.locator("canvas").waitFor();
-  await page.getByText("Explore My World").click();
+  await page.getByRole("button", { name: "Explore My World" }).click();
   await page.getByText("Skip →").click();
   await expect(page.locator("h1")).toHaveText("Living Room");
   await page.goto("/#Server-Room");
@@ -225,7 +229,7 @@ test("scroll approaches doors, backs out, climbs and reaches goals", async ({
   await move(20);
   await expect(page.locator(".hall-title")).toContainText("Upper floor");
   await move(27.1);
-  await page.getByRole("button", { name: "Look through telescope" }).click();
+  await page.getByRole("button", { name: "Future" }).click();
   await expect(page.locator("main")).toHaveAttribute(
     "data-stage",
     "telescope",
@@ -242,4 +246,29 @@ test("scroll approaches doors, backs out, climbs and reaches goals", async ({
   await page.screenshot({ path: "test-results/phone-stairs.jpg" });
   await move(29);
   await page.screenshot({ path: "test-results/phone-goals.jpg" });
+});
+test("minimal portrait and furnished plan open every room", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("h1")).toHaveText("Sandesh Kumar");
+  await expect(page.locator("footer,.continue,.intro")).toHaveCount(0);
+  await expect(page.locator(".plate")).toHaveCSS("filter", "grayscale(1)");
+  for (const [j, name] of names.slice(1).entries()) {
+    await page.getByRole("button", { name: "Floor Plan" }).click();
+    await expect(page.locator(".dollhouse button")).toHaveCount(8);
+    if (j === 0) await page.screenshot({ path: "test-results/map.jpg" });
+    if (j === 4) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({ path: "test-results/phone-map.jpg" });
+    }
+    await page
+      .locator(".dollhouse")
+      .getByRole("button", { name, exact: true })
+      .click();
+    await expect(page.locator("h1")).toHaveText(name);
+    await expect(page.locator("footer,.continue")).toHaveCount(0);
+  }
 });
