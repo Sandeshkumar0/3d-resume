@@ -128,20 +128,27 @@ export function Panels({
   if (panel === "Floor plan")
     return (
       <>
-        <small>Floor plan · ✓ visited</small>
-        <div className="map">
-          {names.map((n, i) => (
+        <h2>Floor plan</h2>
+        <div className="dollhouse">
+          {names.slice(1).map((n, j) => (
             <button
               key={n}
-              aria-current={i === room ? "location" : undefined}
-              onClick={() => go(i)}
+              aria-label={n}
+              aria-current={room === j + 1 ? "location" : undefined}
+              onClick={() => go(j + 1)}
+              style={{
+                backgroundPosition:
+                  ((j % 4) * 100) / 3 + "% " + (j < 4 ? "top" : "bottom"),
+              }}
             >
-              0{i} {n} {visited.includes(i) ? "✓" : ""}
-              <br />
-              {topics[i]}
+              <span>
+                0{j + 1} {n}
+                {visited.includes(j + 1) ? " ✓" : ""}
+              </span>
             </button>
           ))}
         </div>
+        <button onClick={() => go(0)}>Entrance</button>
         <Link href="/resume">Quick Resume ↗</Link>
       </>
     );
