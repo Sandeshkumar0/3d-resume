@@ -15,6 +15,10 @@ export const about: Entry = {
   title: "Sandesh Kumar",
   body: "I study computer science at KIIT in Bhubaneswar. My work spans backend APIs, computer vision and reinforcement learning. I’ve built systems for digital prescriptions and mental wellness, and trained agents to cooperate in a survival simulation.",
 };
+export const schools = [
+  { title: "DAV Public School", body: "2020 · Class 10" },
+  { title: "Paradise Children Academy", body: "2022 · Class 12" },
+];
 export const school = {
   title: "Kalinga Institute of Industrial Technology (KIIT)",
   body: "Aug 2023 – Jul 2027 · B.Tech in Computer Science and Engineering · CGPA 8.96/10",
@@ -162,7 +166,7 @@ export const sections: Record<string, Entry[]> = {
   experience: [...experience].reverse(),
   projects,
   skills,
-  education: [school],
+  education: [school, ...schools.slice().reverse()],
   achievements: awards,
   contact: [{ title: email, body: "Bhubaneswar, India · +91-9682962562" }],
 };

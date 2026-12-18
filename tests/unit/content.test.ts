@@ -38,3 +38,21 @@ test("scroll route has reversible crossings, a staircase and telescope finish", 
   expect(at(starts[4]).room).toBe(6);
   expect(at(end)).toMatchObject({ room: 8, scope: 1 });
 });
+import { milestones } from "../../src/data/walk";
+test("camera focuses and returns before five ordered landings", () => {
+  for (const [i, room] of order.entries()) {
+    expect(at(stop(room)).focus).toBe(0);
+    expect(at(starts[i] + 2).focus).toBe(1);
+    expect(at(starts[i] + at(stop(room)).release + 0.7).focus).toBe(0);
+  }
+  expect(milestones.map((e) => e.body.match(/20\d\d/)?.[0])).toEqual([
+    "2020",
+    "2022",
+    "2023",
+    "2025",
+    "2026",
+  ]);
+  milestones.forEach((_, i) =>
+    expect(at(starts[4] + 4.6 + i * 1.05).step).toBe(i),
+  );
+});
