@@ -63,10 +63,9 @@ test("independent recruiter view and download", async ({ page }) => {
     .first()
     .click();
   expect((await download).suggestedFilename()).toMatch(/pdf$/);
-  await expect(page.getByText("LinkedIn ↗").first()).toHaveAttribute(
-    "href",
-    /linkedin.com/,
-  );
+  await expect(
+    page.getByRole("link", { name: "LinkedIn", exact: true }).first(),
+  ).toHaveAttribute("href", /linkedin.com/);
 });
 test("mobile no WebGL", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
