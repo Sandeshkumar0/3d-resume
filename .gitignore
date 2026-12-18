@@ -5,6 +5,8 @@ test-results
 playwright-report
 *.tsbuildinfo
 private/
-public/portraits/
+public/portraits/*
+!public/portraits/professional.webp
+!public/portraits/alternative.webp
 public/certificates/
 next-env.d.ts
