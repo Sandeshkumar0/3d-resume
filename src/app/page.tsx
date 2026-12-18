@@ -2,12 +2,13 @@
 import { Walk, scrollToPosition } from "./Walk";
 import { at, end, stop } from "../data/walk";
 import "./walk.css";
+import "./portrait.css";
 import { identity } from "../data/identity";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
-import { names, topics, role } from "../data/resume";
+import { names, topics } from "../data/resume";
 import { Panels } from "./Panels";
 const Water = dynamic(() => import("../three/Water"), { ssr: false });
 const Door = dynamic(() => import("../three/Door"), { ssr: false });
@@ -55,6 +56,14 @@ export default function Home() {
   const [position, setPosition] = useState(0);
   const view = at(position);
   const walking = room !== 0;
+  const startY = useRef(0);
+  const explore = () => {
+    if (!room && !enter && !panel) {
+      if (motion && !document.querySelector("canvas[data-unavailable]"))
+        setEnter(true);
+      else go(1);
+    }
+  };
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -177,6 +186,15 @@ export default function Home() {
         className={
           "tour " + (room ? "inside walking " : "") + (day ? "day" : "")
         }
+        onWheel={(e) => {
+          if (!e.ctrlKey && e.deltaY > 15) explore();
+        }}
+        onTouchStart={(e) => {
+          startY.current = e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          if (startY.current - e.changedTouches[0].clientY > 60) explore();
+        }}
         data-stage={
           walking
             ? view.scope > 0.5
@@ -193,56 +211,78 @@ export default function Home() {
           role="img"
           aria-label={room ? names[room] : identity.description}
           style={{
-            backgroundImage: room
-              ? undefined
-              : "url(" + identity.first + "), url(/images/house.webp)",
+            backgroundImage: room ? undefined : "url(" + identity.first + ")",
           }}
         />
         {!room && motion && !enter && <Water />}
         <div className="shade" />
         <header>
-          <button className="brand" onClick={() => go(0)} aria-label="Entrance">
-            <svg
-              viewBox="0 0 44 48"
-              width="42"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
+          {!room ? (
+            <div className="signature">
+              <h1>Sandesh Kumar</h1>
+              <p>AI &amp; Backend Engineer</p>
+            </div>
+          ) : (
+            <button
+              className="brand"
+              onClick={() => go(0)}
+              aria-label="Entrance"
             >
-              <path d="M22 2 41 13v22L22 46 3 35V13zM3 13l19 11 19-11M22 24v22M12 18l19-11M12 18v11l10 6m10-16v11l9 5" />
-            </svg>
-            Sandesh Kumar
-          </button>
-          <nav>
-            {[0, 1, 3, 8].map((i) => (
-              <button
-                key={i}
-                aria-current={room === i ? "page" : undefined}
-                onClick={() => go(i)}
+              Sandesh
+            </button>
+          )}
+          {room !== 0 && (
+            <>
+              {" "}
+              <nav>
+                {[0, 1, 3, 8].map((i) => (
+                  <button
+                    key={i}
+                    aria-current={room === i ? "page" : undefined}
+                    onClick={() => go(i)}
+                  >
+                    {i === 1 ? "About" : topics[i]}
+                  </button>
+                ))}
+              </nav>
+              <div className="tools">
+                <button
+                  title="Terminal"
+                  aria-label="Terminal"
+                  onClick={() => openPanel("Terminal")}
+                >
+                  <Icon id="terminal" />
+                </button>
+                <button
+                  aria-label="Switch lighting"
+                  title="Switch lighting"
+                  aria-pressed={day}
+                  onClick={() => setDay(!day)}
+                >
+                  <Icon id="sun" />
+                </button>
+              </div>
+            </>
+          )}
+          <div className="shortcuts">
+            {!room && (
+              <Link
+                aria-label="Quick Resume"
+                title="Quick Resume"
+                prefetch={false}
+                href="/resume"
               >
-                {i === 1 ? "About" : topics[i]}
-              </button>
-            ))}
-          </nav>
-          <div className="tools">
+                <Icon id="file" />
+              </Link>
+            )}
             <button
-              title="Terminal"
-              aria-label="Terminal"
-              onClick={() => openPanel("Terminal")}
+              className="plan"
+              title="Floor Plan"
+              aria-label="Floor Plan"
+              onClick={() => openPanel("Floor plan")}
             >
-              <Icon id="terminal" />
-            </button>
-            <button
-              aria-label="Switch lighting"
-              title="Switch lighting"
-              aria-pressed={day}
-              onClick={() => setDay(!day)}
-            >
-              <Icon id="sun" />
-            </button>
-            <button className="plan" onClick={() => openPanel("Floor plan")}>
               <Icon id="map" />
-              Floor Plan
+              {room !== 0 && "Floor Plan"}
             </button>
           </div>
         </header>
@@ -273,60 +313,15 @@ export default function Home() {
             <Walk position={position} motion={motion} go={go} />
           </>
         ) : (
-          <section className="intro">
-            <small>Sandesh Kumar</small>
-            <h1>
-              The Architecture
-              <br />
-              of <em>Me.</em>
-            </h1>
-            <h3>{role.replace("|", "  /  ")}</h3>
-            <p>
-              A collection of everything I have learned,
-              <br /> built and experienced.
-            </p>
-            <div className="actions">
-              <button
-                className="primary"
-                onClick={() =>
-                  motion && !document.querySelector("canvas[data-unavailable]")
-                    ? setEnter(true)
-                    : go(1)
-                }
-              >
-                Explore My World <Icon id="arrow" />
-              </button>
-              <Link prefetch={false} href="/resume">
-                <Icon id="file" />
-                Quick Resume
-              </Link>
-            </div>
-          </section>
+          <button
+            className="enter-portrait"
+            aria-label="Explore My World"
+            onClick={(e) => {
+              if ((e.nativeEvent as PointerEvent).pointerType !== "touch")
+                explore();
+            }}
+          />
         )}
-        <footer>
-          <span>
-            <Icon id="pin" />
-            Bhubaneswar, India
-          </span>
-          <div className="step">
-            <button aria-label="Previous room" onClick={() => go(room - 1)}>
-              <Icon id="arrow" />
-            </button>
-            <b>0{room + 1}</b>
-            <i
-              style={{
-                background:
-                  "linear-gradient(to right,var(--gold) " +
-                  ((room + 1) * 100) / 9 +
-                  "%,#ffffff52 0)",
-              }}
-            />
-            09
-            <button aria-label="Next room" onClick={() => go(room + 1)}>
-              <Icon id="arrow" />
-            </button>
-          </div>
-        </footer>
         {enter && (
           <div className="entry">
             <Door
@@ -339,7 +334,12 @@ export default function Home() {
             </button>
           </div>
         )}
-        <dialog ref={dialog} onCancel={() => openPanel("")}>
+        <dialog
+          aria-label={panel || undefined}
+          className={panel === "Floor plan" ? "plan-sheet" : undefined}
+          ref={dialog}
+          onCancel={() => openPanel("")}
+        >
           <button
             aria-label="Close"
             className="close"

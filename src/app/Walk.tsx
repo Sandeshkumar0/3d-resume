@@ -35,7 +35,7 @@ export function Walk({
   const floor = index < 4 ? 0 : 4;
   const stories = room === 4 ? honors : room === 6 ? milestones : [];
   const story = stories[Math.floor(chapter * stories.length)];
-  const viewing = scope > 0.5;
+
   const show = inside || travel > 0.8;
   return (
     <>
@@ -104,7 +104,6 @@ export function Walk({
             <small>{floor ? "Level 02" : "Level 01"}</small>
             <h2>{floor ? "Upper floor" : "Ground floor"}</h2>
           </div>
-          <div className="directions">↓ Scroll to enter {names[room]}</div>
         </div>
       )}
       {room === 6 && chapter > 0.06 && travel > 0.76 && (
@@ -156,33 +155,6 @@ export function Walk({
             <button onClick={() => go(0)}>Entrance ↑</button>
           </section>
         </div>
-      )}
-      {inside && !viewing && (
-        <button
-          className="continue"
-          onClick={() =>
-            scrollToPosition(
-              stories.length && chapter < 1 - 1 / stories.length
-                ? starts[index] +
-                    1 +
-                    ((Math.floor(chapter * stories.length) + 1.2) *
-                      (room === 4 ? 4 : 3)) /
-                      stories.length
-                : room === 8
-                  ? end
-                  : starts[index + 1] + 1.1,
-            )
-          }
-        >
-          {room === 8
-            ? "Look through telescope"
-            : room === 6
-              ? "Climb the stairs"
-              : room === 4
-                ? "Explore achievements"
-                : "Scroll to continue"}{" "}
-          ↓
-        </button>
       )}
       {!inside && (
         <Link className="hall-resume" prefetch={false} href="/resume">

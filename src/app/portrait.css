@@ -1,0 +1,164 @@
+.tour[data-stage="entrance"] {
+  height: 100dvh;
+  min-height: 0;
+  background: black;
+}
+[data-stage="entrance"] .plate {
+  z-index: 0;
+  filter: grayscale(1);
+  background-position: 69% 32%;
+}
+[data-stage="entrance"] .shade {
+  position: absolute;
+  background: linear-gradient(120deg, #0009, transparent 49%);
+  pointer-events: none;
+}
+[data-stage="entrance"] header {
+  border: 0;
+  align-items: flex-start;
+  top: 7vh;
+  height: auto;
+  pointer-events: none;
+}
+.signature h1 {
+  font:
+    500 clamp(40px, 5.45vw, 112px)/1.02 "Space Grotesk Variable",
+    sans-serif;
+  letter-spacing: -0.072em;
+  color: #fff;
+}
+.signature p {
+  font:
+    400 clamp(16px, 1.5vw, 29px)/1.5 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0.005em;
+  color: #eee;
+  margin-top: 12px;
+}
+.enter-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.enter-portrait:focus-visible {
+  outline-offset: -6px;
+}
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+[data-stage="entrance"] .shortcuts > * {
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff6;
+  background: #0003;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 0;
+}
+[data-stage="entrance"] .shortcuts > *:hover {
+  color: #fff;
+  background: #ffffff34;
+}
+.walk-progress {
+  display: none;
+}
+.walking .tools {
+  margin-left: auto;
+  margin-right: 18px;
+}
+.walking nav {
+  margin: auto;
+}
+@media (max-width: 760px) {
+  [data-stage="entrance"] header {
+    top: 4vh;
+  }
+  .signature h1 {
+    font-size: 8vw;
+  }
+  .signature p {
+    font-size: 3.65vw;
+    margin-top: 5px;
+  }
+  .shortcuts {
+    gap: 6px;
+  }
+  [data-stage="entrance"] .shortcuts > * {
+    width: 40px;
+    height: 40px;
+  }
+  [data-stage="entrance"] .shade {
+    background: linear-gradient(#000c, transparent 32%);
+  }
+}
+dialog.plan-sheet {
+  width: min(95vw, 106vh, 1160px);
+  padding: 18px 24px;
+  border: 0;
+  max-height: 95dvh;
+  background: #101214;
+}
+.plan-sheet h2 {
+  margin: 0 0 18px;
+  line-height: 44px;
+}
+.dollhouse {
+  position: relative;
+  clear: both;
+  display: grid;
+  grid-template-columns: 26.5% 24% 24% 25.5%;
+  grid-template-rows: 43% 46%;
+  align-content: space-between;
+  aspect-ratio: 1.5;
+  background: url("/images/plan.webp") center/cover;
+  margin-bottom: 12px;
+}
+dialog.plan-sheet .dollhouse button {
+  margin: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  position: relative;
+  padding: 4% 0 9%;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+.dollhouse button span {
+  background: #0a0b0ee8;
+  color: #fff;
+  padding: 0.55em 0.75em;
+  border-radius: 4px;
+  font-size: clamp(11px, 1.12vw, 16px);
+}
+.dollhouse button:is(:hover, :focus-visible, [aria-current]) {
+  outline: 2px solid var(--gold);
+  outline-offset: -4px;
+  background-color: #ffdf9020;
+}
+.dollhouse button:is(:hover, :focus-visible, [aria-current]) span {
+  color: var(--gold);
+}
+@media (max-width: 680px) {
+  dialog.plan-sheet {
+    padding: 12px;
+  }
+  .dollhouse {
+    background: none;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    aspect-ratio: 1/1.95;
+  }
+  dialog.plan-sheet .dollhouse button {
+    background-image: url("/images/plan.webp");
+    background-size: 400% 222%;
+    padding: 0 0 8%;
+  }
+}

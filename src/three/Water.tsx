@@ -6,6 +6,7 @@ varying vec2 v;
 uniform sampler2D a,b;
 uniform float aspect,clock,damping;
 uniform vec3 taps[16];
+uniform vec3 hoverPoint;
 void main(){
  float height=0.;
  vec2 slope=vec2(0.);
@@ -23,10 +24,13 @@ void main(){
   mask+=env*env;
  }
  vec2 size=min(vec2(1.),vec2(aspect/1.77778,1.77778/aspect));
- vec2 anchor=vec2(.69,.5);
+ vec2 anchor=vec2(.69,.68);
  vec2 uv=(v-anchor)*size+anchor;
  vec2 bend=.011*clamp(slope,vec2(-2.),vec2(2.))*size/vec2(aspect,1.);
- vec3 col=mix(texture2D(a,uv+bend).rgb,texture2D(b,uv-bend).rgb,smoothstep(.016,.68,mask));
+ float dist=length((v-hoverPoint.xy)*vec2(aspect,1.));
+ float spot=(1.-smoothstep(.12,.31,dist+.012*height))*hoverPoint.z;
+ vec2 colorUV=(uv-vec2(.718,.776))*.87+vec2(.677,.78);
+ vec3 col=mix(texture2D(a,uv+bend).rgb,texture2D(b,colorUV-bend).rgb,max(spot,smoothstep(.016,.68,mask)));
  gl_FragColor=vec4(col+.09*pow(max(0.,dot(normalize(vec3(slope,1.)),normalize(vec3(.5,.6,.8)))),18.)*min(mask,1.)+.012*height,1.);
  #include <colorspace_fragment>
 }`;
@@ -61,7 +65,11 @@ export default function Water() {
     };
     const a = load(identity.first),
       b = load(identity.second);
+    const point = new T.Vector3();
+    let active = false,
+      exit = -10;
     const uniforms = {
+      hoverPoint: { value: point },
       a: { value: a },
       b: { value: b },
       taps: { value: taps },
@@ -87,19 +95,27 @@ export default function Water() {
     function draw(ms: number) {
       frame = 0;
       if (dead) return;
-      if (ms / 1000 - last > 2) {
+      point.z = active ? 1 : Math.max(0, 1 - (ms / 1000 - exit) / 0.55);
+      if (ms / 1000 - last > 2 && !point.z) {
         el.style.opacity = "0";
         return;
       }
       uniforms.clock.value = ms / 1000;
       renderer.render(scene, camera);
       el.style.opacity = "1";
-      frame = requestAnimationFrame(draw);
+      if (ms / 1000 - last < 2 || !active) frame = requestAnimationFrame(draw);
     }
     function move(e: PointerEvent) {
       const t = performance.now() / 1000;
-      if (ready !== 2 || t - last < 0.032) return;
+      if (ready !== 2) return;
       const rect = parent.getBoundingClientRect();
+      active = true;
+      point.set(
+        (e.clientX - rect.left) / rect.width,
+        1 - (e.clientY - rect.top) / rect.height,
+        1,
+      );
+      if (t - last < 0.032) return;
       taps[index++ % 16].set(
         (e.clientX - rect.left) / rect.width,
         1 - (e.clientY - rect.top) / rect.height,
@@ -108,11 +124,20 @@ export default function Water() {
       last = t;
       if (!frame) frame = requestAnimationFrame(draw);
     }
+    function leave(e: PointerEvent) {
+      if (e.type === "pointerup" && e.pointerType === "mouse") return;
+      active = false;
+      exit = performance.now() / 1000;
+      if (!frame && ready === 2) frame = requestAnimationFrame(draw);
+    }
+    const exits = ["pointerleave", "pointerup", "pointercancel"] as const;
+    for (const event of exits) parent.addEventListener(event, leave);
     resize();
     window.addEventListener("resize", resize);
     parent.addEventListener("pointermove", move);
     parent.addEventListener("pointerdown", move);
     return () => {
+      for (const event of exits) parent.removeEventListener(event, leave);
       dead = true;
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
