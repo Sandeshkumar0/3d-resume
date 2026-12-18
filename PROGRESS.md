@@ -41,3 +41,7 @@ Added the owner-confirmed 2020 and 2022 entries, five stair stops and eight moti
 ## Public repository and CI
 
 Published all 45 original commits to Sandeshkumar0/3d-resume. Generate Next.js types before standalone type checking so clean runners recognize fetch revalidation options.
+
+## Entrance, terminal and room review
+
+Reviewed all eight room views in Chromium at 950 × 818. The first wheel movement shows the full exterior. The header downloads the original LaTeX PDF. Added slash commands and history, mounted quotes and linked plaques. Checked the portrait again after removing the overlap at the face. Local build, lint, type checking, five unit tests, the eight existing browser tests and the new tablet regression passed.
