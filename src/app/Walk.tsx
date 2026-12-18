@@ -1,5 +1,15 @@
+import { stepTop } from "../data/steps";
 import dynamic from "next/dynamic";
-import { at, ease, end, honors, milestones, order, starts } from "../data/walk";
+import {
+  at,
+  ease,
+  end,
+  milestones,
+  years,
+  captions,
+  order,
+  starts,
+} from "../data/walk";
 import { names, topics, goals } from "../data/resume";
 import Link from "next/link";
 const Stairs = dynamic(() => import("../three/Stairs"), { ssr: false });
@@ -22,7 +32,7 @@ export function Walk({
   motion: boolean;
   go: (n: number) => void;
 }) {
-  const { index, travel, inside, room, scope, chapter, progress } =
+  const { index, travel, inside, room, scope, stairs, step, flight } =
     at(position);
   const slot = index % 4,
     center = centers[slot];
@@ -33,10 +43,6 @@ export function Walk({
   const slide = 1 - 1 / zoom;
   const offset = (50 - center) * slide * 1.16;
   const floor = index < 4 ? 0 : 4;
-  const stories = room === 4 ? honors : room === 6 ? milestones : [];
-  const story = stories[Math.floor(chapter * stories.length)];
-
-  const show = inside || travel > 0.8;
   return (
     <>
       {!inside && (
@@ -106,34 +112,61 @@ export function Walk({
           </div>
         </div>
       )}
-      {room === 6 && chapter > 0.06 && travel > 0.76 && (
-        <div
+      {room === 6 && stairs > 0 && travel > 0.76 && (
+        <section
           className="stairwell"
           style={{
-            opacity: motion
-              ? ease((chapter - 0.06) / 0.18) * ease((travel - 0.76) / 0.18)
-              : 1,
+            opacity: motion ? stairs * ease((travel - 0.76) / 0.18) : 1,
           }}
         >
-          {motion && <Stairs progress={progress} />}
-        </div>
-      )}
-      {show && story && (
-        <section className="chapter" key={story.title}>
-          <small>
-            {room === 6 ? "Staircase" : "Achievements"} ·{" "}
-            {Math.floor(chapter * stories.length) + 1} / {stories.length}
-          </small>
-          <h2>{story.title}</h2>
-          <p>{story.body}</p>
+          <div className="flight">
+            {motion && <Stairs progress={flight} />}
+            {milestones.map((m, i) => (
+              <button
+                key={m.title}
+                className="riser"
+                style={{ top: stepTop(i, motion ? flight : 0) + "%" }}
+                aria-current={i === step ? "step" : undefined}
+                onClick={() => scrollToPosition(starts[index] + 4.6 + i * 1.05)}
+              >
+                {years[i]} ·{" "}
+                {i < 2
+                  ? captions[i]
+                  : i === 2
+                    ? "KIIT"
+                    : m.title.split(" · ")[0]}
+              </button>
+            ))}
+          </div>
+          <div className="landing" aria-live="polite">
+            <small>
+              {years[step]} · {captions[step]}
+            </small>
+            <h2>{milestones[step].title.split(" · ")[0]}</h2>
+            {step >= 2 && <p>{milestones[step].body}</p>}
+            <div>
+              <button
+                onClick={() =>
+                  scrollToPosition(
+                    starts[index] +
+                      (step === 0 ? 3.7 : 4.6 + (step - 1) * 1.05),
+                  )
+                }
+              >
+                {step === 0 ? "← Gallery" : "← Earlier"}
+              </button>
+              <button
+                onClick={() =>
+                  scrollToPosition(
+                    starts[index] + (step === 4 ? 11 : 4.6 + (step + 1) * 1.05),
+                  )
+                }
+              >
+                {step === 4 ? "Upper floor ↗" : "Next step ↑"}
+              </button>
+            </div>
+          </div>
         </section>
-      )}
-      {room === 6 && inside && (
-        <div
-          aria-hidden
-          className="ascent"
-          style={{ height: progress * 42 + "vh" }}
-        />
       )}
       {room === 8 && scope > 0 && (
         <div className="scope" style={{ opacity: scope }}>
@@ -142,9 +175,7 @@ export function Walk({
             style={{
               backgroundSize: (motion ? 160 + 120 * scope : 200) + "% auto",
             }}
-          >
-            <span>+</span>
-          </div>
+          ></div>
           <section>
             <small>Telescope · Future goals</small>
             <h2>{goals.title}</h2>

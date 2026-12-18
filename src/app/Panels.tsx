@@ -12,7 +12,17 @@ import {
   github,
   type Entry,
 } from "../data/resume";
-import { rooms } from "../data/rooms";
+import { frames, pages, quotes } from "../data/frames";
+import {
+  at,
+  ease,
+  starts,
+  end,
+  milestones,
+  years,
+  captions,
+} from "../data/walk";
+import { scrollToPosition } from "./Walk";
 import { Links } from "./links";
 const RoomView = dynamic(() => import("../three/RoomView"), { ssr: false });
 function Detail({ item }: { item: Entry }) {
@@ -20,7 +30,13 @@ function Detail({ item }: { item: Entry }) {
   return (
     <article>
       <h2>{item.title}</h2>
-      <p>{item.body}</p>
+      <p>
+        {item.body
+          .replace("850+", "at least 850")
+          .replace("10+", "at least 10")
+          .replace("C++", "C plus plus")
+          .replace("+91-", "India (91) ")}
+      </p>
       {item.repo && <a href={github + "/" + item.repo}>GitHub source ↗</a>}
       {item.demo && <a href={item.demo}>Open demo ↗</a>}
       {item.flow && (
@@ -53,77 +69,203 @@ function Detail({ item }: { item: Entry }) {
     </article>
   );
 }
-function Exhibits({ entries }: { entries: Entry[] }) {
-  const [i, set] = useState(0);
+export function RoomFrame({
+  position,
+  motion,
+}: {
+  position: number;
+  motion: boolean;
+}) {
+  const view = at(position);
+  const { room, index, reading, release, local, scope } = view;
+  const list = pages[room];
+  const focus = motion ? view.focus : Number(view.focus > 0.5);
+  const [x, y, w, h] = frames[room];
+  const selected = Math.floor(reading * list.length);
+  const entry = list[selected];
+  const base = starts[index];
+  const read = (i: number) =>
+    scrollToPosition(
+      base + 1.86 + ((release - 1.86) * (i + 0.42)) / list.length,
+    );
+  const active = focus > 0.74;
+  const quote = quotes[room];
+  const approach =
+    room === 6 ? ease((local - 3.63) / 0.66) : room === 8 ? scope : 0;
+  const shift = motion ? approach : 0;
+  const label =
+    room === 6 ? "Climb stairs" : room === 8 ? "Look through telescope" : "";
   return (
-    <>
-      {entries.length > 1 && (
-        <div className="mt-6">
-          {entries.map((e, j) => (
-            <button key={e.title} aria-pressed={i === j} onClick={() => set(j)}>
-              {e.title}
-            </button>
-          ))}
-        </div>
-      )}
-      {entries[i] && <Detail key={i} item={entries[i]} />}
-    </>
+    <div
+      className="exhibition"
+      style={
+        {
+          "--f": focus,
+          "--away": 1 - focus,
+          "--sx": x + "%",
+          "--sy": y + "%",
+          "--sw": w + "%",
+          "--sh": h + "%",
+          "--turn": shift,
+        } as React.CSSProperties
+      }
+    >
+      <div
+        className="scene-photo"
+        style={{ backgroundImage: "url(/images/" + room + ".webp)" }}
+      >
+        {motion && <RoomView room={room} focus={focus} />}
+        {room === 6 && (
+          <div className="wall-dates" style={{ opacity: 1 - focus }}>
+            {["2020", "2022", "2023"].map((year, i) => (
+              <button
+                key={year}
+                onClick={() => scrollToPosition(base + 4.6 + i * 1.05)}
+              >
+                {year}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="vignette" />
+      <div className="room-caption" style={{ opacity: 1 - focus }}>
+        <small>
+          0{room} / {topics[room]}
+        </small>
+        <h1>{names[room]}</h1>
+        {label && (
+          <button
+            className="destination"
+            onClick={() => scrollToPosition(room === 6 ? base + 4.6 : end)}
+          >
+            {label} ↗
+          </button>
+        )}
+      </div>
+      <section
+        className="folio"
+        aria-label={topics[room]}
+        data-reading={active}
+      >
+        {!active ? (
+          <button
+            className="inscription"
+            aria-label={"Read " + topics[room] + " frame"}
+            onClick={() => read(0)}
+          >
+            <span>{topics[room]}</span>
+            <i />
+            <strong>{quote}</strong>
+          </button>
+        ) : (
+          <div className="paper">
+            <div className="folio-head">
+              <small>
+                0{room} / {topics[room]}
+              </small>
+              <button onClick={() => scrollToPosition(base + release + 0.68)}>
+                Back to room ↘
+              </button>
+            </div>
+            <blockquote>{quote}</blockquote>
+            <div className="print" key={selected} aria-live="polite">
+              {room === 6 ? (
+                <ol className="years">
+                  {milestones.map((m, i) => (
+                    <li key={m.title}>
+                      <button
+                        onClick={() => scrollToPosition(base + 4.6 + i * 1.05)}
+                      >
+                        <b>{years[i]}</b>
+                        <span>
+                          {m.title}
+                          <em>{captions[i]}</em>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              ) : entry.title === "GitHub" ? (
+                <Wall />
+              ) : entry.title === "Request flow" ? (
+                <Request />
+              ) : (
+                <Detail item={entry} />
+              )}
+              {room === 8 && selected === 1 && <Contact />}
+            </div>
+            {list.length > 1 && (
+              <div className="folio-nav">
+                <button
+                  aria-label="Previous entry"
+                  onClick={() =>
+                    read((selected + list.length - 1) % list.length)
+                  }
+                >
+                  ←
+                </button>
+                <select
+                  aria-label="Choose entry"
+                  value={selected}
+                  onChange={(e) => read(Number(e.target.value))}
+                >
+                  {list.map((item, i) => (
+                    <option key={item.title} value={i}>
+                      {i + 1} / {list.length} · {item.title}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  aria-label="Next entry"
+                  onClick={() => read((selected + 1) % list.length)}
+                >
+                  →
+                </button>
+              </div>
+            )}
+            <Links />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+function Contact() {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        location.href =
+          "mailto:" +
+          email +
+          "?body=" +
+          encodeURIComponent(
+            String(new FormData(e.currentTarget).get("message")),
+          );
+      }}
+    >
+      <input
+        name="message"
+        required
+        placeholder="Your message"
+        aria-label="Message"
+      />
+      <button>Open email app ↗</button>
+    </form>
   );
 }
 export function Panels({
   room,
-  motion = false,
-  focus = "",
-  visited = [],
+  visited,
   panel,
-  openPanel,
   go,
 }: {
   room: number;
-  motion?: boolean;
-  focus?: string;
-  visited?: number[];
-  panel?: string;
-  openPanel: (s: string) => void;
+  visited: number[];
+  panel: string;
   go: (i: number) => void;
 }) {
-  const spots = rooms[room];
-  if (!panel)
-    return (
-      <>
-        <div className="pan" key={room}>
-          <div
-            className="spots"
-            style={{ backgroundImage: "url(/images/" + room + ".webp)" }}
-          >
-            {motion && <RoomView room={room} focus={focus} />}
-            {spots.map(([x, y, label]) => (
-              <button
-                key={label}
-                className="mark"
-                style={{ left: x + "%", top: y + "%" }}
-                aria-label={label}
-                onClick={() => openPanel(label)}
-              >
-                +<span>{label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <section className="room" aria-live="polite">
-          <small>
-            0{room} / {topics[room]}
-          </small>
-          <h1>{names[room]}</h1>
-          <button onClick={() => openPanel("Room guide")}>
-            View objects ↗
-          </button>
-        </section>
-        <Link prefetch={false} className="quick" href="/resume">
-          Quick Resume ↗
-        </Link>
-      </>
-    );
   if (panel === "Terminal") return <Terminal />;
   if (panel === "Floor plan")
     return (
@@ -152,48 +294,5 @@ export function Panels({
         <Link href="/resume">Quick Resume ↗</Link>
       </>
     );
-  if (panel === "Room guide")
-    return (
-      <>
-        <small>{names[room]}</small>
-        <div className="mt-5">
-          {spots.map((s) => (
-            <button key={s[2]} onClick={() => openPanel(s[2])}>
-              {s[2]}
-            </button>
-          ))}
-        </div>
-      </>
-    );
-  return (
-    <>
-      <small>{panel}</small>
-      {panel === "GitHub" && <Wall />}
-      {room === 5 && <Request />}
-      <Exhibits entries={spots.find((s) => s[2] === panel)?.[3] ?? []} />
-      {panel === "Contact" && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            location.href =
-              "mailto:" +
-              email +
-              "?body=" +
-              encodeURIComponent(
-                String(new FormData(e.currentTarget).get("message")),
-              );
-          }}
-        >
-          <input
-            name="message"
-            required
-            placeholder="Your message"
-            aria-label="Message"
-          />
-          <button>Open email app ↗</button>
-        </form>
-      )}
-      <Links />
-    </>
-  );
+  return null;
 }

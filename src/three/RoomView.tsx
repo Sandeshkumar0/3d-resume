@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 import * as T from "three";
 import { surface, aspect } from "./geometry";
-import { rooms } from "../data/rooms";
+import { frames } from "../data/frames";
 
 export default function RoomView({
   room,
   focus,
 }: {
   room: number;
-  focus: string;
+  focus: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -29,17 +29,14 @@ export default function RoomView({
     for (let i = 0; i < position.count; i++) {
       position.setXYZ(i, ...surface(room, uv.getX(i), 1 - uv.getY(i)));
     }
-    const anchors = rooms[room].map(([x, y, label], i) => ({
-      point: new T.Vector3(...surface(room, x / 100, y / 100)),
-      label,
-      button: host.querySelectorAll<HTMLButtonElement>(".mark")[i],
-    }));
+    const [x, y] = frames[room];
+    const point = new T.Vector3(...surface(room, x / 100, y / 100));
     let frame = 0,
       ready = false,
       disposed = false;
-    const target = new T.Vector3(0, 0, 0.12);
+    const target = new T.Vector3();
     const pointer = new T.Vector2();
-    const projected = new T.Vector3();
+
     const texture = new T.TextureLoader().load(
       "/images/" + room + ".webp",
       () => {
@@ -53,24 +50,26 @@ export default function RoomView({
     let lastFrame = 0;
     function draw(now: number) {
       frame = 0;
-      const selected = anchors.find((a) => a.label === canvas.dataset.focus);
-      if (selected)
-        target
-          .copy(selected.point)
-          .multiplyScalar(Math.min(0.095, 0.24 / -selected.point.z));
-      else target.set(pointer.x * 0.052, pointer.y * 0.027, 0);
+      const amount = Number(canvas.dataset.focus);
+      if (amount > 0) target.copy(point).multiplyScalar(0.18 * amount);
+      else target.set(pointer.x * 0.035, pointer.y * 0.02, 0);
       const elapsed = lastFrame ? Math.min(now - lastFrame, 200) : 16;
       lastFrame = now;
       camera.position.lerp(target, 1 - Math.exp(-elapsed / 90));
-      camera.zoom = selected ? 1.12 : 1.075;
+      camera.zoom = 1 + amount * 3.4;
+      const dx = (x / 100 - 0.5) * amount,
+        dy = (y / 100 - 0.5) * amount;
+      camera.setViewOffset(
+        1000 * aspect,
+        1000,
+        dx * 1000 * aspect,
+        dy * 1000,
+        1000 * aspect,
+        1000,
+      );
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
       canvas.dataset.rendered = "true";
-      for (const { point, button } of anchors) {
-        projected.copy(point).project(camera);
-        button.style.left = 50 + 50 * projected.x + "%";
-        button.style.top = 50 - 50 * projected.y + "%";
-      }
       if (camera.position.distanceToSquared(target) > 0.0000002) wake();
     }
     function wake() {
@@ -85,7 +84,7 @@ export default function RoomView({
       wake();
     }
     function move(e: PointerEvent) {
-      if (e.pointerType === "touch" || canvas.dataset.focus) return;
+      if (e.pointerType === "touch" || Number(canvas.dataset.focus)) return;
       const rect = host.getBoundingClientRect();
       pointer.set(
         ((e.clientX - rect.left) * 2) / rect.width - 1,
@@ -114,10 +113,6 @@ export default function RoomView({
       changes.disconnect();
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", reset);
-      anchors.forEach(({ button }, i) => {
-        button.style.left = rooms[room][i][0] + "%";
-        button.style.top = rooms[room][i][1] + "%";
-      });
       geometry.dispose();
       texture.dispose();
       material.dispose();

@@ -1,0 +1,370 @@
+.walking .room-layer:has(~ .stairwell) {
+  z-index: 1;
+}
+.exhibition,
+.scene-photo,
+.vignette {
+  position: absolute;
+  inset: 0;
+}
+.exhibition {
+  overflow: hidden;
+  background: #130e0a;
+}
+.scene-photo {
+  background-size: 100% 100%;
+  transform-origin: 78% 40%;
+  transform: scale(calc(1 + var(--turn) * 1.45));
+}
+.day .scene-photo {
+  filter: brightness(1.2) saturate(0.8);
+}
+.vignette {
+  pointer-events: none;
+  background: linear-gradient(
+    #0e0906b0,
+    transparent 26%,
+    transparent 66%,
+    #080605db
+  );
+}
+.room-caption {
+  position: absolute;
+  bottom: 6%;
+  left: 5%;
+  text-shadow: 0 2px 9px #100700;
+}
+.room-caption h1 {
+  font-size: clamp(30px, 4.6vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+.destination {
+  min-height: 44px;
+  color: #ffe3b8;
+}
+.folio {
+  position: absolute;
+  left: calc(var(--sx) * var(--away) + 50% * var(--f));
+  top: calc(var(--sy) * var(--away) + 50% * var(--f));
+  transform: translate(-50%, -50%);
+  width: calc(var(--sw) * var(--away) + 100% * var(--f));
+  height: calc(var(--sh) * var(--away) + 100% * var(--f));
+  background: linear-gradient(120deg, #efdbb9, #f6e8ce 47%, #d7b990);
+  padding: clamp(6px, 1.1vw, 20px);
+  border: solid #29190f clamp(4px, 0.75vw, 14px);
+  outline: 1px solid #bb9459;
+  box-shadow:
+    inset 0 0 0 2px #b28851,
+    inset 0 3px 12px #3519027a,
+    0 9px 25px #0b060597;
+  color: #2a1a10;
+  container-type: size;
+}
+.inscription {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 7cqh;
+  line-height: 1.2;
+}
+.inscription span,
+.paper small {
+  font:
+    600 max(10px, min(7cqw, 10cqh)) "JetBrains Mono Variable",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #724317;
+}
+.inscription i {
+  height: 1px;
+  width: 28%;
+  background: #a07135;
+}
+.inscription strong {
+  font:
+    italic 500 clamp(10px, min(11cqw, 12cqh), 34px)/1.16 Georgia,
+    serif;
+  max-width: 94%;
+}
+.inscription:hover {
+  color: #70401a;
+}
+.folio :focus-visible {
+  outline: 3px solid #865021;
+}
+.paper {
+  max-width: 1000px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(12px, 3vw, 48px);
+  gap: clamp(8px, 2vh, 25px);
+  overflow: auto;
+}
+.folio-head,
+.folio-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.paper small {
+  font-size: clamp(10px, 1.3vw, 16px);
+}
+.paper button,
+.paper select,
+.paper input {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid #86502160;
+  border-radius: 3px;
+}
+.paper button:hover,
+.paper button[aria-pressed="true"],
+.paper a:hover {
+  background: #56351c;
+  color: #fff4dd;
+}
+.paper blockquote {
+  font:
+    italic clamp(20px, 3vw, 42px)/1.12 Georgia,
+    serif;
+  color: #74481d;
+  border-bottom: 1px solid #7f4d2a61;
+  padding-bottom: 1.8vh;
+}
+.print {
+  flex: 1;
+}
+.print h2 {
+  margin: 0 0 10px;
+  font-size: clamp(22px, 3.7vw, 52px);
+  letter-spacing: -0.045em;
+}
+.print p {
+  color: #443326;
+  line-height: 1.55;
+  font-size: clamp(15px, 1.45vw, 21px);
+  margin-bottom: 14px;
+}
+.print a,
+.paper a {
+  color: #64360f;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.print a {
+  margin-right: 22px;
+}
+.print select {
+  background: #fff2d8;
+}
+.paper > .flex {
+  margin: 0;
+  gap: 14px 24px;
+  font-size: 14px;
+}
+.folio-nav select {
+  min-width: 0;
+  max-width: 75%;
+  text-overflow: ellipsis;
+}
+.folio-nav button {
+  font-size: 22px;
+}
+.years button {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  border: 0;
+  border-bottom: 1px solid #79532344;
+  line-height: 1.25;
+}
+.years b {
+  font: 500 clamp(20px, 2vw, 32px) "Space Grotesk Variable";
+}
+.years em {
+  display: block;
+  font: 400 0.9em "Inter Variable";
+  color: inherit;
+}
+.wall-dates {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wall-dates button {
+  pointer-events: auto;
+  position: absolute;
+  top: 45%;
+  left: 25%;
+  transform: translate(-50%, -50%);
+  font: 500 2vw Georgia;
+  color: #402416;
+}
+.wall-dates button:nth-child(2) {
+  left: 31.5%;
+  font-size: 1.45vw;
+}
+.wall-dates button:nth-child(3) {
+  left: 35.4%;
+  font-size: 1vw;
+}
+.walking .stairwell {
+  pointer-events: auto;
+}
+.stairwell .flight {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, 177.7dvh);
+  aspect-ratio: 1672/941;
+  background: url("/images/stairs.webp") center/cover;
+}
+.stairwell .flight canvas {
+  width: 100%;
+  height: 100%;
+}
+.stairwell:after {
+  background: linear-gradient(#080604b3, transparent 23%, transparent);
+  pointer-events: none;
+}
+.riser {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: 600 clamp(12px, 1.65vh, 20px) "JetBrains Mono Variable";
+  color: #ffdf98;
+  text-shadow: 0 1px 3px #000;
+  letter-spacing: 0.17em;
+  padding: 0 25px;
+  background: #311906e8;
+  border: 1px solid #b17834;
+}
+.riser[aria-current] {
+  color: #321903;
+  background: #ffe1a0;
+}
+.landing {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 1.8vh 2vw;
+  background: #20170ef5;
+  border: 5px double #dcb578;
+  width: min(660px, 90vw);
+  z-index: 2;
+  box-shadow: 0 8px 24px #0007;
+}
+.landing h2 {
+  font-size: clamp(20px, 2.3vw, 36px);
+  margin: 6px 0;
+}
+.landing p {
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.4;
+}
+.landing div {
+  display: flex;
+  justify-content: space-between;
+}
+.landing button {
+  color: #f2c784;
+  padding: 8px 4px;
+  font-size: 14px;
+}
+@media (max-aspect-ratio: 4/3) {
+  .scene-photo {
+    top: 50%;
+    height: 56vw;
+    transform: translateY(-50%) scale(calc(1 + var(--turn) * 1.4));
+  }
+  .room-caption {
+    top: 14%;
+    bottom: auto;
+  }
+  .exhibition {
+    background: #100f0e;
+  }
+  .folio {
+    left: 50%;
+    top: calc(50% + var(--away) * min(32vh, 43vw));
+    width: calc(89% + 11% * var(--f));
+    height: calc(min(21vh, 25vw) * var(--away) + 100% * var(--f));
+  }
+  .inscription {
+    gap: 5px;
+  }
+  .inscription i {
+    display: none;
+  }
+  .inscription strong {
+    font-size: clamp(13px, 4.3vw, 22px);
+  }
+  .inscription span {
+    font-size: 10px;
+  }
+  .paper > .flex {
+    font-size: 13px;
+  }
+  .landing {
+    top: 12%;
+    max-height: 36dvh;
+    overflow: auto;
+  }
+  .landing small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 600px) {
+  .landing {
+    top: 20%;
+    max-height: 36%;
+    overflow: auto;
+  }
+  .paper {
+    gap: 6px;
+  }
+  .folio-head button {
+    font-size: 12px;
+  }
+}
+.riser {
+  white-space: nowrap;
+  letter-spacing: 0.08em;
+  font-size: clamp(11px, 1.55vh, 18px);
+}
+.walking .room-layer:has(~ .stairwell) {
+  pointer-events: none;
+}
+.folio-nav select {
+  background-color: #f3e3c7;
+}
+@media (max-width: 650px) {
+  .landing p {
+    font-size: 12px;
+  }
+  .room-caption {
+    top: 12%;
+  }
+  .room-caption h1 {
+    font-size: clamp(23px, 6vw, 34px);
+  }
+  .paper button,
+  .paper select {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

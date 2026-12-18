@@ -9,7 +9,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { names, topics } from "../data/resume";
-import { Panels } from "./Panels";
+import "./frames.css";
+import { Panels, RoomFrame } from "./Panels";
 const Water = dynamic(() => import("../three/Water"), { ssr: false });
 const Door = dynamic(() => import("../three/Door"), { ssr: false });
 const useTour = create(() => ({ room: 0, visited: [0], panel: "" }));
@@ -143,10 +144,25 @@ export default function Home() {
     };
     const keys = (e: KeyboardEvent) => {
       const { panel, room } = useTour.getState();
-      if (panel) return;
+      if (
+        panel ||
+        e.target instanceof HTMLSelectElement ||
+        e.target instanceof HTMLInputElement
+      )
+        return;
       if (e.key === "ArrowRight") go(room + 1);
       if (e.key === "ArrowLeft") go(room - 1);
-      if (e.key === "Escape") setEnter(false);
+      if (e.key === "Escape") {
+        setEnter(false);
+        if (room) scrollToPosition(stop(room));
+      }
+      if (e.key === "ArrowDown" && room === 6 && at(current).stairs > 0.9) {
+        e.preventDefault();
+        const v = at(current);
+        scrollToPosition(
+          current - v.local + (v.step < 4 ? 4.6 + (v.step + 1) * 1.05 : 11),
+        );
+      }
     };
     check();
     sync();
@@ -216,7 +232,10 @@ export default function Home() {
         />
         {!room && motion && !enter && <Water />}
         <div className="shade" />
-        <header>
+        <header
+          inert={walking && view.focus > 0.7}
+          style={{ opacity: walking ? 1 - view.focus : 1 }}
+        >
           {!room ? (
             <div className="signature">
               <h1>Sandesh Kumar</h1>
@@ -291,23 +310,14 @@ export default function Home() {
             {view.travel > 0.55 && (
               <div
                 className="room-layer"
-                inert={!view.inside || view.scope > 0.5}
+                inert={!view.inside || view.scope > 0.5 || view.stairs > 0.5}
                 style={{
                   opacity: motion
                     ? Math.min(1, Math.max(0, (view.travel - 0.76) / 0.16))
                     : Number(view.inside),
                 }}
               >
-                <Panels
-                  motion={motion}
-                  focus={panel}
-                  {...{ room, go }}
-                  openPanel={(label) =>
-                    room === 8 && label === "Future"
-                      ? scrollToPosition(end)
-                      : openPanel(label)
-                  }
-                />
+                <RoomFrame key={room} position={position} motion={motion} />
               </div>
             )}
             <Walk position={position} motion={motion} go={go} />
@@ -347,9 +357,7 @@ export default function Home() {
           >
             ×
           </button>
-          {panel && (
-            <Panels key={panel} {...{ room, visited, panel, openPanel, go }} />
-          )}
+          {panel && <Panels key={panel} {...{ room, visited, panel, go }} />}
         </dialog>
       </main>
     </>
