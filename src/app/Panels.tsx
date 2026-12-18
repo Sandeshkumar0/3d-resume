@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { Request } from "./Request";
 import { Wall } from "./Wall";
 import { Terminal } from "./Terminal";
@@ -13,6 +14,7 @@ import {
 } from "../data/resume";
 import { rooms } from "../data/rooms";
 import { Links } from "./links";
+const RoomView = dynamic(() => import("../three/RoomView"), { ssr: false });
 function Detail({ item }: { item: Entry }) {
   const [step, set] = useState(-1);
   return (
@@ -70,12 +72,16 @@ function Exhibits({ entries }: { entries: Entry[] }) {
 }
 export function Panels({
   room,
+  motion = false,
+  focus = "",
   visited = [],
   panel,
   openPanel,
   go,
 }: {
   room: number;
+  motion?: boolean;
+  focus?: string;
   visited?: number[];
   panel?: string;
   openPanel: (s: string) => void;
@@ -90,6 +96,7 @@ export function Panels({
             className="spots"
             style={{ backgroundImage: "url(/images/" + room + ".webp)" }}
           >
+            {motion && <RoomView room={room} focus={focus} />}
             {spots.map(([x, y, label]) => (
               <button
                 key={label}

@@ -155,7 +155,7 @@ export default function Home() {
         </div>
       </header>
       {room ? (
-        <Panels {...{ room, openPanel, go }} />
+        <Panels motion={motion} focus={panel} {...{ room, openPanel, go }} />
       ) : (
         <section className="intro">
           <small>Sandesh Kumar</small>
