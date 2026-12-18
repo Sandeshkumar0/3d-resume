@@ -398,3 +398,15 @@
     font-size: 30px;
   }
 }
+.paper .years b {
+  white-space: nowrap;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.paper .years button {
+  gap: clamp(10px, 1.5vw, 25px);
+  padding: 12px 3px;
+}
+.paper .years span {
+  min-width: 0;
+}
