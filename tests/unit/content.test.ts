@@ -14,3 +14,14 @@ test("all projects accessible in lab", () =>
   expect(rooms[3].flatMap((s) => s[3])).toEqual(
     expect.arrayContaining(projects),
   ));
+import { aspect, surface } from "../../src/three/geometry";
+test("all room anchors project back to their reference pixels", () => {
+  rooms.slice(1).forEach((spots, i) => {
+    for (const [x, y] of spots) {
+      const [a, b, z] = surface(i + 1, x / 100, y / 100);
+      expect(z).toBeLessThan(-1);
+      expect(0.5 - a / z / aspect).toBeCloseTo(x / 100);
+      expect(0.5 + b / z).toBeCloseTo(y / 100);
+    }
+  });
+});
