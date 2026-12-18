@@ -45,3 +45,11 @@ export function at(value: number) {
     scope: index === 7 ? ease((local - 3.78) / 1.05) : 0,
   };
 }
+export const years = ["2020", "2022", "2023", "2025", "2026"];
+export const captions = [
+  "Class 10",
+  "Class 12",
+  "B.Tech · Computer Science and Engineering",
+  "AI/ML Developer Intern",
+  "AI Full Stack Developer Intern",
+];

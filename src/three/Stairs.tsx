@@ -1,16 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as T from "three";
 
-// Tread and riser boundaries in the 1672 × 941 reference. Each pair
-// shares depth so the camera can climb past a vertical riser.
-const rows = [
-  0, 180, 428, 452, 454, 473, 475, 495, 498, 521, 524, 550, 553, 581, 586, 616,
-  622, 655, 664, 701, 714, 755, 774, 818, 852, 902, 941,
-];
-const widths = [
-  282, 282, 282, 282, 299, 299, 317, 317, 337, 337, 360, 360, 385, 385, 415,
-  415, 450, 450, 489, 489, 535, 535, 590, 590, 667, 667, 754,
-];
+import { rows, widths, pose } from "../data/steps";
 export default function Stairs({ progress }: { progress: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -36,8 +27,9 @@ export default function Stairs({ progress }: { progress: number }) {
     function paint() {
       if (!ready || dead) return;
       const t = Number(canvas.dataset.progress);
-      camera.position.set(0, 0.71 * t, -2.22 * t);
-      camera.rotation.x = -0.08 * t;
+      const { height, distance, pitch } = pose(t);
+      camera.position.set(0, height, -distance);
+      camera.rotation.x = pitch;
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
     }
