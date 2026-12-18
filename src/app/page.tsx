@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { names, topics } from "../data/resume";
 import "./frames.css";
+import "./journal.css";
 import { Panels, RoomFrame } from "./Panels";
 const Water = dynamic(() => import("../three/Water"), { ssr: false });
 const Door = dynamic(() => import("../three/Door"), { ssr: false });

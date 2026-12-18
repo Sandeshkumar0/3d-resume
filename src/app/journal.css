@@ -1,0 +1,400 @@
+/* Leather cover, stepped edges, paper grain and binding. */
+.folio.reading {
+  --ink: #382316;
+  --russet: #843916;
+  --line: #926d4066;
+  width: min(96vw, 1550px);
+  height: 94dvh;
+  padding: clamp(8px, 1.3vw, 20px);
+  color: var(--ink);
+  border: 1px solid #a57842;
+  border-radius: 16px;
+  background: url(/images/fibre.svg), #492816;
+  background-blend-mode: multiply;
+  box-shadow:
+    0 20px 60px #000c,
+    inset 0 1px 2px #e1b77788,
+    inset 0 0 0 5px #2c160e;
+}
+.reading .paper {
+  position: relative;
+  isolation: isolate;
+  --pad-x: clamp(16px, 4vw, 76px);
+  width: 100%;
+  max-width: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 8vw;
+  row-gap: 1.8vh;
+  padding: 2.5vh var(--pad-x) 3.3vh;
+  border-radius: 2% 1% 1% 2%;
+  background:
+    url(/images/fibre.svg),
+    linear-gradient(
+      90deg,
+      #ddc69f,
+      #f9eccf 4%,
+      #f6e6c7 40%,
+      #edd9b5 47%,
+      #d8be95 49%,
+      #98714c 49.9%,
+      #ceae83 50.4%,
+      #eddbb8 53%,
+      #fbefd5 59%,
+      #f5e4c4 96%,
+      #dfc498
+    );
+  background-blend-mode: multiply;
+  box-shadow:
+    0 2px #ab926c,
+    0 4px #f8e8cc,
+    0 5px #88704b,
+    0 7px #e4d2ac,
+    0 10px 10px #130801;
+}
+.paper:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 100%;
+  width: 2px;
+  background: repeating-linear-gradient(
+    transparent 0 23px,
+    #ebd2a1 23px 37px,
+    #614227 37px 39px
+  );
+  pointer-events: none;
+}
+.paper:after {
+  content: "";
+  position: absolute;
+  left: 7%;
+  top: 0;
+  width: clamp(19px, 2.35vw, 36px);
+  height: clamp(56px, 11vh, 112px);
+  background: linear-gradient(
+    90deg,
+    #4e160e,
+    #8b3823 9%,
+    #c48651 10%,
+    #8d3320 14%,
+    #762316 84%,
+    #c88b55 90%,
+    #612412 93%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
+  pointer-events: none;
+}
+.paper .folio-head {
+  grid-column: 1/-1;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1vh;
+}
+.paper .folio-head small {
+  margin-left: clamp(54px, 7vw, 110px);
+  font-size: clamp(10px, 1vw, 14px);
+  letter-spacing: 0.17em;
+}
+.paper .folio-head button {
+  border: 0;
+  background: transparent;
+  color: #663616;
+  font-size: 14px;
+}
+.paper .folio-head button:hover {
+  color: var(--russet);
+  text-decoration: underline;
+}
+.frontispiece {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3.5vh;
+  min-height: 0;
+  text-align: center;
+}
+.mount {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1.45;
+  width: min(95%, 48vh);
+  padding: clamp(6px, 1vw, 15px);
+  background: #fff6df;
+  transform: perspective(1050px) rotateY(6deg) rotateZ(-3deg);
+  box-shadow:
+    1px 2px 3px #36170277,
+    3px 9px 14px #51301044;
+}
+.mount[data-portrait="true"] {
+  aspect-ratio: 0.88;
+  width: min(82%, 32vh);
+}
+.mount > div {
+  height: 100%;
+  background: center/cover;
+  filter: sepia(0.24) contrast(0.96);
+  box-shadow: inset 0 0 20px #3c1d0559;
+}
+.mount[data-portrait="true"] > div {
+  background-position: 72% center;
+}
+.mount i {
+  position: absolute;
+  width: 13%;
+  aspect-ratio: 1;
+  top: -1%;
+  left: -1%;
+  background: linear-gradient(
+    135deg,
+    #311a0d,
+    #674226 42%,
+    #b28350 46%,
+    #56351b 48%
+  );
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.mount i:nth-of-type(2) {
+  left: auto;
+  right: -1%;
+  transform: rotate(90deg);
+}
+.mount i:nth-of-type(3) {
+  top: auto;
+  bottom: -1%;
+  transform: rotate(-90deg);
+}
+.mount i:nth-of-type(4) {
+  inset: auto -1% -1% auto;
+  transform: rotate(180deg);
+}
+.legend {
+  max-width: 96%;
+}
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #916237;
+}
+.rule:before,
+.rule:after {
+  content: "";
+  width: 22%;
+  height: 1px;
+  background: var(--line);
+}
+.rule svg {
+  width: clamp(28px, 5vh, 56px);
+}
+.legend h2 {
+  margin: 6px 0;
+  color: var(--russet);
+  font:
+    italic 500 clamp(28px, min(4.4vw, 6vh), 76px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.paper .legend blockquote {
+  font:
+    italic clamp(15px, 1.45vw, 23px)/1.42 Georgia,
+    serif;
+  width: min(100%, 30ch);
+  margin: 1.2vh auto 0;
+  color: #664628;
+  border: none;
+  padding: 0;
+}
+.paper .print {
+  min-width: 0;
+  max-height: 100%;
+  align-self: center;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 14px 6px 14px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #a77b47 transparent;
+}
+.print h2 {
+  font:
+    500 clamp(27px, min(3.6vw, 6vh), 62px)/1.08 Georgia,
+    serif;
+  letter-spacing: -0.044em;
+  color: #321d11;
+}
+.print h2:after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 4px;
+  border-block: 1px solid #a67744;
+  margin: 2.4vh 0;
+}
+.print p {
+  font:
+    400 clamp(17px, 1.52vw, 25px)/1.55 Georgia,
+    serif;
+  color: #422d1c;
+}
+[data-room="1"] .print article > p:first-of-type:first-letter {
+  float: left;
+  font:
+    500 3.5em/0.85 Georgia,
+    serif;
+  color: var(--russet);
+  margin: 0.065em 0.09em 0 0;
+}
+.paper .folio-nav,
+.paper > .flex {
+  border-top: 1px solid var(--line);
+  padding-top: 1.7vh;
+  align-items: center;
+  justify-content: center;
+}
+.paper > .flex {
+  grid-column: 2;
+  gap: 5px 15px;
+  font:
+    500 clamp(13px, 1vw, 17px)/1.5 Georgia,
+    serif;
+  text-underline-offset: 3px;
+}
+.paper .folio-nav {
+  gap: 4px;
+}
+.paper .folio-nav button {
+  border: 1px solid #79503366;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex: none;
+  padding: 0;
+}
+.paper .folio-nav select {
+  flex: 1;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  font:
+    italic clamp(14px, 1.26vw, 19px) Georgia,
+    serif;
+  color: #572f13;
+}
+.paper .folio-nav option {
+  background: #f9eaca;
+}
+.turn {
+  position: absolute;
+  inset: 0 0 0 50%;
+  perspective: 1800px;
+  perspective-origin: left center;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+.turn i {
+  position: absolute;
+  height: 100%;
+  left: 0;
+  top: 0;
+  transform-origin: left center;
+  background-image: url(/images/fibre.svg);
+  background-blend-mode: multiply;
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .reading .paper {
+    display: flex;
+    overflow: auto;
+    gap: 14px;
+    padding: 12px 6vw 22px;
+    background:
+      url(/images/fibre.svg),
+      linear-gradient(90deg, #ceb28b, #f9eaca 7%, #fbefd5 90%, #e7cea4);
+    background-blend-mode: multiply;
+  }
+  .paper:before {
+    left: 2%;
+  }
+  .paper:after {
+    left: 6%;
+    height: 58px;
+  }
+  .paper .folio-head small {
+    margin-left: 34px;
+    letter-spacing: 0.09em;
+  }
+  .paper .folio-head button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .frontispiece {
+    flex: none;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 5%;
+    padding: 10px 0;
+  }
+  .mount,
+  .mount[data-portrait="true"] {
+    width: 35%;
+    aspect-ratio: 0.85;
+    padding: 5px;
+  }
+  .legend {
+    flex: 1;
+  }
+  .legend h2 {
+    font-size: clamp(22px, 5.8vw, 32px);
+  }
+  .paper .legend blockquote {
+    font-size: 14px;
+    line-height: 1.24;
+    margin-top: 5px;
+  }
+  .rule svg {
+    width: 25px;
+  }
+  .paper .print {
+    width: 100%;
+    max-height: none;
+    flex: 1 0 auto;
+    overflow: visible;
+    padding: 4px 0;
+  }
+  .print h2 {
+    font-size: 27px;
+  }
+  .print h2:after {
+    margin: 12px 0;
+  }
+  .print p {
+    font-size: 17px;
+    line-height: 1.42;
+  }
+  .paper .folio-nav,
+  .paper > .flex {
+    padding-top: 10px;
+  }
+  .paper > .flex {
+    gap: 8px 14px;
+    font-size: 14px;
+  }
+  .turn {
+    left: 0;
+  }
+}
+@media (max-height: 670px) and (min-width: 761px) {
+  .mount,
+  .mount[data-portrait="true"] {
+    width: min(60%, 26vh);
+  }
+  .frontispiece {
+    gap: 2vh;
+  }
+  .legend h2 {
+    font-size: 30px;
+  }
+}

@@ -23,6 +23,7 @@ import {
   captions,
 } from "../data/walk";
 import { scrollToPosition } from "./Walk";
+import { Frontispiece, Turn } from "./Journal";
 import { Links } from "./links";
 const RoomView = dynamic(() => import("../three/RoomView"), { ssr: false });
 function Detail({ item }: { item: Entry }) {
@@ -37,8 +38,8 @@ function Detail({ item }: { item: Entry }) {
           .replace("C++", "C plus plus")
           .replace("+91-", "India (91) ")}
       </p>
-      {item.repo && <a href={github + "/" + item.repo}>GitHub source ↗</a>}
-      {item.demo && <a href={item.demo}>Open demo ↗</a>}
+      {item.repo && <a href={github + "/" + item.repo}>GitHub source</a>}
+      {item.demo && <a href={item.demo}>Open demo</a>}
       {item.flow && (
         <div className="my-6">
           <small>Conceptual flow</small>
@@ -210,14 +211,11 @@ export function RoomFrame({
             <div className="folio-head">
               <small>{names[room]}</small>
               <button onClick={() => scrollToPosition(base + release + 0.68)}>
-                Back to room ↘
+                ← Back to room
               </button>
             </div>
-            <blockquote>{room === 1 ? "About me" : quote}</blockquote>
+            <Frontispiece room={room} />
             <div className="print" key={selected} aria-live="polite">
-              {(room === 1 || room === 2) && (
-                <span className="leaf" aria-hidden />
-              )}
               {room === 6 ? (
                 <ol className="years">
                   {milestones.map((m, i) => (
@@ -273,6 +271,7 @@ export function RoomFrame({
               </div>
             )}
             <Links />
+            <Turn page={selected} />
           </div>
         </section>
       )}
