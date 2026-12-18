@@ -162,3 +162,8 @@ dialog.plan-sheet .dollhouse button {
     padding: 0 0 8%;
   }
 }
+@media (max-aspect-ratio: 1/1) {
+  [data-stage="entrance"] .plate {
+    background-position: 78.5% 32%;
+  }
+}

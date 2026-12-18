@@ -24,7 +24,7 @@ void main(){
   mask+=env*env;
  }
  vec2 size=min(vec2(1.),vec2(aspect/1.77778,1.77778/aspect));
- vec2 anchor=vec2(.69,.68);
+ vec2 anchor=vec2(aspect <= 1.0 ? .785 : .69,.68);
  vec2 uv=(v-anchor)*size+anchor;
  vec2 bend=.011*clamp(slope,vec2(-2.),vec2(2.))*size/vec2(aspect,1.);
  float dist=length((v-hoverPoint.xy)*vec2(aspect,1.));
