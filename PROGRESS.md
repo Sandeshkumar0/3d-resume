@@ -21,3 +21,9 @@ All phases below share one remote blocker. The empty workspace had no checkout. 
 - Reviewed living room, lab and gallery screenshots. The first WebGL room traversal passed. The earlier real-time ripple test missed the active wave on a slower run, so the regression now samples a fixed interval after input.
 - Remaining assets and private GitHub creation permissions are unchanged.
 - Final production checks for 67d673a passed with 3 unit tests, 6 Chromium tests, lint, type checking, formatting and build. No GitHub push.
+
+## Scroll walkthrough
+
+- cd1e65f defines the route. 5fcd9b5 adds the four-door reference. 9c62cbb models the staircase. 70496f4 connects native scroll, exhibits and telescope.
+- The first browser run passed five checks. A footer intercepted the telescope control and the earlier reduced-motion test expected a dialog instead of the new lens. Both cases passed on rerun after correcting the footer and assertion.
+- Production build, lint, TypeScript and four unit checks passed. Inspected desktop and mobile staircase and telescope screenshots. The refreshed private preview responded on port 3000 for the home page, both new art assets and recruiter route. GitHub publication remains pending.
