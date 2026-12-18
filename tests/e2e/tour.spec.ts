@@ -21,6 +21,12 @@ test("reduced motion tour, object details and keyboard", async ({ page }) => {
   for (const room of names.slice(1)) {
     await expect(page.locator("h1")).toHaveText(room);
     await page.locator(".mark").first().click();
+    if (room === "Rooftop") {
+      await expect(page.locator(".scope h2")).toHaveText("The next chapter");
+      await page.getByText(/Back to terrace/).click();
+      await expect(page.locator(".scope")).toHaveCount(0);
+      await page.locator(".mark").nth(1).click();
+    }
     await expect(page.locator("dialog h2").first()).toBeVisible();
     if (room === "Engineering Lab") {
       await expect(page.locator("dialog")).toContainText("eUdyaan");
@@ -116,7 +122,11 @@ test("localized ripple, damping, touch and entry cleanup", async ({
   await p.clock.resume();
   await p.getByText("Explore My World").click();
   await expect(p.getByText("Skip →")).toBeVisible();
-  await expect(p.locator("h1")).toHaveText("Living Room", { timeout: 10000 });
+  await expect(p.getByText("Ground floor", { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
+  await p.getByRole("button", { name: "Enter Living Room" }).click();
+  await expect(p.locator("h1")).toHaveText("Living Room", { timeout: 15000 });
   await expect(p.locator(".entry canvas,main > canvas")).toHaveCount(0);
   await expect(p.locator(".room-view")).toHaveAttribute(
     "data-rendered",
@@ -171,4 +181,65 @@ test("room camera tracks anchors and releases the previous canvas", async ({
     await page.keyboard.press("ArrowRight");
   }
   await expect(page.locator(".room-view")).toHaveCount(0);
+});
+test("scroll approaches doors, backs out, climbs and reaches goals", async ({
+  page,
+}) => {
+  test.setTimeout(150000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#Ground-Floor");
+  await expect(page.locator(".portal")).toHaveCount(4);
+  const move = async (p: number) => {
+    await page.evaluate((x) => scrollTo(0, innerHeight * 0.85 * x), p);
+    await expect
+      .poll(
+        async () =>
+          Number.parseFloat(
+            await page
+              .locator(".walk-progress i")
+              .evaluate((el) => el.style.width),
+          ),
+        { timeout: 20000 },
+      )
+      .toBeCloseTo((p / 29) * 100, 1);
+  };
+  await page.screenshot({ path: "test-results/ground.jpg" });
+  await move(0.58);
+  await expect(page.locator(".beyond i")).toHaveCount(2);
+  await page.screenshot({ path: "test-results/doors.jpg" });
+  await move(1.2);
+  await expect(page.locator("h1")).toHaveText("Living Room");
+  await move(3);
+  await expect(page.locator(".foyer")).toBeVisible();
+  await move(10.3);
+  await expect(page.locator(".chapter")).toContainText("Tata Steel");
+  await move(12.7);
+  await expect(page.locator(".chapter")).toContainText("Smart India");
+  await move(17.7);
+  await expect(page.locator(".stairwell canvas")).toBeVisible();
+  await expect(page.locator(".chapter")).toContainText("Tata Steel");
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: "test-results/stairs.jpg" });
+  await move(18.7);
+  await expect(page.locator(".chapter")).toContainText("Emesys");
+  await move(20);
+  await expect(page.locator(".hall-title")).toContainText("Upper floor");
+  await move(27.1);
+  await page.getByRole("button", { name: "Look through telescope" }).click();
+  await expect(page.locator("main")).toHaveAttribute(
+    "data-stage",
+    "telescope",
+    { timeout: 15000 },
+  );
+  await move(29);
+  await expect(page.locator(".scope")).toContainText("distributed systems");
+  await page.screenshot({ path: "test-results/telescope.jpg" });
+  await move(27.1);
+  await expect(page.locator(".scope")).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  await move(17.8);
+  await page.screenshot({ path: "test-results/phone-stairs.jpg" });
+  await move(29);
+  await page.screenshot({ path: "test-results/phone-goals.jpg" });
 });
