@@ -59,11 +59,11 @@ npm run test:e2e
 
 Playwright starts production on port 3100. Set CHROMIUM_PATH for an existing Chromium executable. Screenshots go to test-results. The GitHub Actions workflow repeats these checks on pushes and pull requests. See PROGRESS.md for results.
 
-## Private repository and deployment
+## Deployment
 
-Origin targets https://github.com/Sandeshkumar0/3d-resume.git. Creation requires GitHub permission. Verify the empty private repository and write access before pushing main. Never force-push. Keep .env files out of Git.
+[Open the Vercel deployment](https://3d-resume-sandeshkr07-gmailcoms-projects.vercel.app/) (Vercel sign-in required).
 
-After owner deployment approval, import the private repository into Vercel, select Next.js and Node 24, and leave the output directory automatic. Set GITHUB_CONTRIBUTIONS_TOKEN only as a server secret if GitHub contribution calendar access is authorized. The route queries only Sandeshkumar0, revalidates hourly and reports unavailable if unconfigured or denied. Review the preview for both routes, the downloadable PDF, mail links, WebGL fallback and mobile navigation before promoting. No deployment has been performed.
+The Vercel project uses Next.js. Set `GITHUB_CONTRIBUTIONS_TOKEN` as a server-side secret if the contribution calendar needs authenticated GitHub access.
 
 ## Scroll walkthrough
 
