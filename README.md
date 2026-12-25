@@ -1,8 +1,21 @@
 # The Architecture of Me
 
-Sandesh Kumar’s interactive portfolio. Every room has a story. Every project has a purpose.
+An interactive, house-themed personal portfolio by Sandesh Kumar. Instead of a conventional gallery, the guided tour presents education, projects, work experience, achievements, skills and career goals through room exhibits. A separate recruiter view provides the résumé content without the 3D experience.
 
 Open / for the guided tour or /resume for the standalone recruiter view. Use arrow keys, the floor plan or the room controls. Scroll or select the framed inscription to read details and follow links directly. Escape returns to the room, closes a utility dialog or cancels entry. The rooftop email composer opens the visitor’s mail app.
+
+## Experience and implementation
+
+| Feature | Approach |
+| --- | --- |
+| Guided house tour | Next.js App Router, React, GSAP and scroll-based room progression |
+| Portrait interaction | Three.js fragment shader with a bounded pointer-driven ripple |
+| Interior exhibits | Projected WebP room plates, perspective mesh and DOM-accessible hotspots |
+| Room navigation | Zustand state, hash history, floor plan, keyboard and touch controls |
+| Recruiter view | Static résumé route driven by typed data |
+| Fallback | Static imagery and reduced-motion interactions for visitors without WebGL |
+
+This is a guided, image-projection experience rather than a fully modeled free-roaming 3D house.
 
 ## Local setup
 
@@ -44,6 +57,15 @@ The two approved widescreen edits live in public/portraits/professional.webp and
 The entrance uses a projection of the facade, a cutout, hinged box mesh, an illuminated GLB plaque and a second image at depth. Rebuild the plaque with blender -b -t 2 -P scripts/nameplate.py. Inside each room, src/three/geometry.ts intersects reference camera rays with approximate walls, floor and ceiling. RoomView projects the rendered plate onto this mesh. Small pointer-driven camera shifts and object focus add parallax. Each accessible DOM button is anchored by projecting the same 3D point through the moving camera. The geometry does not resolve individual furniture pieces. Static plates and native buttons remain available if WebGL or motion is disabled. Lighting control adjusts exposure and saturation. Full PBR interiors, HDRI relighting, free orbit, spatial audio and physical book animations remain future work.
 
 The WebP facade is 367,156 bytes. Room views are 93,886–141,310 bytes each. The living room also supplies the temporary reveal. The plaque is 110,744 bytes uncompressed. Draco was unavailable locally. DPR is capped at 1.5, with the ripple buffer capped at 1600 pixels wide. The room renderer stops drawing when its camera settles. It releases the texture, mesh resources, observers and animation callback on unmount. No device FPS or GPU memory claims. Test real phones, keyboard-only and screen-reader use and profile sustained GPU load before release.
+
+## Repository map
+
+- [src/data/](src/data/) — résumé content, room coordinates and walkthrough sequences.
+- [src/app/](src/app/) — tour, recruiter route, journal, terminal and UI.
+- [src/three/](src/three/) — entrance, portrait shader and room geometry/renderer.
+- [public/](public/) — approved images, fonts and other assets.
+- [tests/](tests/) — unit and browser coverage.
+- [Asset licenses](ASSET_LICENSES.md) · [Progress](PROGRESS.md).
 
 ## Checks
 
