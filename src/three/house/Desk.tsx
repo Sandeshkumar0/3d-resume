@@ -1,3 +1,4 @@
+import { wood } from "./materials";
 import { useTexture, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace, Group, Mesh, MathUtils } from "three";
@@ -8,7 +9,16 @@ export function Block({ at, d, c }: { at: XYZ; d: XYZ; c: string }) {
   return (
     <mesh position={at} castShadow receiveShadow>
       <boxGeometry args={d} />
-      <meshStandardMaterial color={c} />
+      <meshStandardMaterial
+        color={c}
+        map={
+          d[0] > 0.34 &&
+          d[2] > 0.025 &&
+          !["#617353", "#cbb597", "#884534", "#37514b"].includes(c)
+            ? wood
+            : null
+        }
+      />
     </mesh>
   );
 }

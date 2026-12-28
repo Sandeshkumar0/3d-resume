@@ -1,3 +1,5 @@
+import { Mesh, MeshStandardMaterial } from "three";
+import { fur } from "./materials";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { useMemo, useRef } from "react";
@@ -25,6 +27,16 @@ export function CatCompanion({
       b: Record<string, Group> = {};
     cat.traverse((o) => {
       b[o.name] = o as Group;
+      if (
+        o instanceof Mesh &&
+        o.material instanceof MeshStandardMaterial &&
+        o.material.color.r > 0.35
+      ) {
+        o.material = o.material.clone();
+        o.material.map = fur;
+        o.material.bumpMap = fur;
+        o.material.bumpScale = 0.002;
+      }
       o.castShadow = true;
       o.frustumCulled = false;
     });

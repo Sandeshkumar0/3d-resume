@@ -1,6 +1,7 @@
+import { shadow } from "./materials";
 import { useRouter } from "next/navigation";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Sky, useTexture } from "@react-three/drei";
+import { Sky, useTexture } from "@react-three/drei";
 import { useRef, Suspense } from "react";
 import { Group, MathUtils, Vector3 } from "three";
 import { Block, Desk, Print } from "./Desk";
@@ -136,6 +137,7 @@ function Scene(p: Props) {
     stretch: false,
     arrived: -1,
     book: 0,
+    aim: new Vector3(),
     target: new Vector3(0, 1, 2),
   });
   useFrame(({ camera, size }, delta) => {
@@ -204,7 +206,7 @@ function Scene(p: Props) {
       damp(camera.position.z, z),
     );
     s.target.lerp(
-      new Vector3(
+      s.aim.set(
         x,
         close ? 0.87 : p.stop ? 0.81 : 0.89,
         close ? -10.75 : s.z - 1.03,
@@ -243,13 +245,10 @@ function Scene(p: Props) {
           </Suspense>
         )}
         {!p.hidden && (
-          <ContactShadows
-            scale={1.55}
-            resolution={128}
-            far={0.84}
-            opacity={0.6}
-            blur={2}
-          />
+          <mesh rotation-x={-Math.PI / 2} position-y={0.003}>
+            <planeGeometry args={[0.81, 1.24]} />
+            <meshBasicMaterial transparent map={shadow} depthWrite={false} />
+          </mesh>
         )}
       </group>
       <Desk notes={p.notes} open={p.open && p.here === 8} read={p.read} />
@@ -259,7 +258,7 @@ function Scene(p: Props) {
 export default function House(p: Props) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, 1.35]}
       camera={{ position: [0, 3.46, 11.91], fov: 53 }}
       fallback={<a href="/guestbook">Open accessible guestbook</a>}
     >
