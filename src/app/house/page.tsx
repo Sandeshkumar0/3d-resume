@@ -28,7 +28,6 @@ function Visit() {
     [wait, ready] = useState(true);
   const [finds, found] = useState<string[]>([]),
     [returning, welcome] = useState(false);
-  const busy = useRef(0);
   const [honor, choose] = useState(-1);
   useEffect(() => {
     function escape(e: KeyboardEvent) {
@@ -82,8 +81,6 @@ function Visit() {
     o.stop(t + 0.53);
   }
   function react(kind: string) {
-    if (kind === "look" && performance.now() < busy.current) return;
-    if (kind !== "look") busy.current = performance.now() + 3400;
     if (discoveries.includes(kind) && !finds.includes(kind)) {
       const next = [...finds, kind];
       found(next);
@@ -136,7 +133,8 @@ function Visit() {
               const samples = buffer.getChannelData(0);
               for (let i = 0; i < samples.length; i++)
                 samples[i] =
-                  (Math.random() - 0.5) *
+                  Math.sin(i * i * 0.51) *
+                  0.5 *
                   0.037 *
                   Math.sin((i * 24) / a.sampleRate) ** 4;
               const source = a.createBufferSource(),

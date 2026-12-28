@@ -176,7 +176,9 @@ export function CatCompanion({
   return (
     <group
       ref={pivot}
-      onPointerOver={() => react("look")}
+      onPointerOver={() => {
+        if (state.current.age > 3.4) react("look");
+      }}
       onClick={(e) => {
         e.stopPropagation();
         react("meow");
