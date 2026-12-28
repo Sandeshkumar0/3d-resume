@@ -2,17 +2,59 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { createHash, timingSafeEqual, randomUUID } from "node:crypto";
-let connection: DatabaseSync;
-function db() {
-  if (connection) return connection;
+import postgres from "postgres";
+const schema = ` create table if not exists guestbook(id text primary key,visitor_name text,professional_role text,country text,message text,avatar_id integer,ink_color integer,is_anonymous integer,moderation_status text default 'PENDING',created_at text,updated_at text,featured integer default 0,flagged integer, fingerprint text unique);
+ create index if not exists published on guestbook(moderation_status,created_at);
+ create table if not exists limits(k text primary key,expires bigint,n integer);`;
+type Value = string | number;
+function local() {
+  if (process.env.VERCEL && process.env.BOOK_PATH !== ":memory:")
+    throw new Error("Configure BOOK_DATABASE_URL for persistent storage");
   const path = process.env.BOOK_PATH || "private/book.sqlite";
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const d = new DatabaseSync(path);
-  d.exec(`pragma busy_timeout=3000;pragma journal_mode=WAL;
- create table if not exists guestbook(id text primary key,visitor_name text,professional_role text,country text,message text,avatar_id integer,ink_color integer,is_anonymous integer,moderation_status text default 'PENDING',created_at text,updated_at text,featured integer default 0,flagged integer, fingerprint text unique);
- create index if not exists published on guestbook(moderation_status,created_at);
- create table if not exists limits(k text primary key,expires integer,n integer);`);
-  return (connection = d);
+  d.exec("pragma busy_timeout=3000;pragma journal_mode=WAL;" + schema);
+  return d;
+}
+let sqlite: DatabaseSync | undefined;
+let pool: ReturnType<typeof postgres> | undefined;
+let setup: Promise<unknown> | undefined;
+// Only SQL literals from this module enter this adapter. Bind all data separately.
+function db() {
+  const url = process.env.BOOK_DATABASE_URL;
+  if (!url) return (sqlite ??= local());
+  const sql = (pool ??= postgres(url, {
+    max: 2,
+    prepare: false,
+    idle_timeout: 15,
+    connect_timeout: 6,
+  }));
+  setup ??= sql
+    .unsafe(schema)
+    .simple()
+    .catch((err) => {
+      setup = undefined;
+      throw err;
+    });
+  return {
+    prepare(query: string) {
+      let index = 0;
+      const statement = query
+        .replaceAll("instr(", "strpos(")
+        .replaceAll("?", () => "$" + ++index);
+      const all = async (...args: Value[]) => {
+        await setup;
+        return sql.unsafe(statement, args);
+      };
+      return {
+        all,
+        get: async (...args: Value[]) => (await all(...args))[0],
+        run: async (...args: Value[]) => ({
+          changes: (await all(...args)).count,
+        }),
+      };
+    },
+  };
 }
 const approved = "moderation_status='APPROVED'";
 const fields =
@@ -36,22 +78,22 @@ function authorized(r: Request) {
     )
   );
 }
-export function stats() {
+export async function stats() {
   const d = db();
   return json({
-    ...d
+    ...(await d
       .prepare(
-        `select count(*) total,count(distinct lower(nullif(country,''))) countries,max(created_at) latest from guestbook where ${approved}`,
+        `select cast(count(*) as integer) total,cast(count(distinct lower(nullif(country,''))) as integer) countries,max(created_at) latest from guestbook where ${approved}`,
       )
-      .get(),
-    recent: d
+      .get()),
+    recent: await d
       .prepare(
         `select ${fields} from guestbook where ${approved} order by created_at desc limit 3`,
       )
       .all(),
   });
 }
-export function list(r: Request, admin = false) {
+export async function list(r: Request, admin = false) {
   if (admin && !authorized(r)) return error("Access denied", 401);
   const q = new URL(r.url).searchParams;
   const page = Math.min(
@@ -67,7 +109,7 @@ export function list(r: Request, admin = false) {
     ? [status, status, date, date, (q.get("q") || "").slice(0, 100)]
     : [];
   const dump = admin && q.has("export");
-  const rows = db()
+  const rows = await db()
     .prepare(
       `select ${fields}${admin && !dump ? ",moderation_status,flagged" : ""} from guestbook where ${dump ? approved : where} order by ${admin ? "" : "featured desc,"}created_at desc,id ${dump ? "" : "limit 9 offset ?"}`,
     )
@@ -79,22 +121,25 @@ export function list(r: Request, admin = false) {
 export async function moderate(r: Request, id: string) {
   if (!authorized(r)) return error("Access denied", 401);
   if (r.method === "DELETE")
-    return db().prepare("delete from guestbook where id=?").run(id).changes
+    return (await db().prepare("delete from guestbook where id=?").run(id))
+      .changes
       ? json({ ok: true })
       : error("Missing", 404);
   const data = await r.json().catch(() => null);
   if (!data || !["APPROVED", "REJECTED", "PENDING"].includes(data.status))
     return error("Invalid status");
-  return db()
-    .prepare(
-      "update guestbook set moderation_status=?,featured=?,updated_at=? where id=?",
-    )
-    .run(
-      data.status,
-      Number(data.status === "APPROVED" && data.featured === true),
-      new Date().toISOString(),
-      id,
-    ).changes
+  return (
+    await db()
+      .prepare(
+        "update guestbook set moderation_status=?,featured=?,updated_at=? where id=?",
+      )
+      .run(
+        data.status,
+        Number(data.status === "APPROVED" && data.featured === true),
+        new Date().toISOString(),
+        id,
+      )
+  ).changes
     ? json({ ok: true })
     : error("Missing", 404);
 }
@@ -111,13 +156,13 @@ export async function submit(r: Request) {
   const k = hash(
     (process.env.BOOK_ADMIN || "") + (client || "shared"),
   ).toString("hex");
-  d.prepare("delete from limits where expires<=?").run(now);
-  const rate = d
+  await d.prepare("delete from limits where expires<=?").run(now);
+  const rate = await d
     .prepare(
-      "insert into limits values(?,?,1) on conflict(k) do update set n=n+1 returning n",
+      "insert into limits values(?,?,1) on conflict(k) do update set n=limits.n+1 returning n",
     )
     .get(k, now + 600000)!;
-  if (Number(rate.n) > (client ? 5 : 30))
+  if (Number(rate!.n) > (client ? 5 : 30))
     return error("Please try again in ten minutes.", 429);
   const reader = r.body?.getReader();
   if (!reader) return error("Missing entry");
@@ -134,6 +179,13 @@ export async function submit(r: Request) {
   }
   try {
     const b = JSON.parse(raw + decoder.decode());
+    if (
+      !b ||
+      typeof b !== "object" ||
+      Array.isArray(b) ||
+      (b.is_anonymous !== undefined && typeof b.is_anonymous !== "boolean")
+    )
+      return error("Invalid entry");
     function field(key: string, max: number) {
       const v = (b[key] ?? "").trim().normalize();
       if (
@@ -171,7 +223,7 @@ export async function submit(r: Request) {
         [name, msg, role, country].join(" "),
       ),
     );
-    const result = d
+    const result = await d
       .prepare(
         "insert into guestbook(id,visitor_name,professional_role,country,message,avatar_id,ink_color,is_anonymous,created_at,updated_at,flagged,fingerprint) values(?,?,?,?,?,?,?,?,?,?,?,?) on conflict(fingerprint) do nothing",
       )

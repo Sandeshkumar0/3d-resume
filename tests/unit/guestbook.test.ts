@@ -4,6 +4,7 @@ import { list, moderate, stats, submit } from "../../src/server/book";
 import { behavior, goal } from "../../src/three/house/behavior";
 const token = randomUUID();
 beforeAll(() => {
+  delete process.env.BOOK_DATABASE_URL;
   process.env.BOOK_PATH = ":memory:";
   process.env.BOOK_ADMIN = token;
 });
@@ -29,9 +30,11 @@ it("keeps anonymous signatures private until reviewed and removes rejected entri
   };
   expect((await send(input)).status).toBe(201);
   expect((await send(input)).status).toBe(409);
-  expect((await list(get()).json()).items).toEqual([]);
-  expect(list(new Request("https://example.org/"), true).status).toBe(401);
-  const n = (await list(get(), true).json()).items[0];
+  expect((await (await list(get())).json()).items).toEqual([]);
+  expect((await list(new Request("https://example.org/"), true)).status).toBe(
+    401,
+  );
+  const n = (await (await list(get(), true)).json()).items[0];
   expect(JSON.stringify(n)).not.toContain("Private");
   for (const status of ["APPROVED", "REJECTED"]) {
     const r = new Request(get(), {
@@ -39,15 +42,17 @@ it("keeps anonymous signatures private until reviewed and removes rejected entri
       body: JSON.stringify({ status, featured: true }),
     });
     expect((await moderate(r, n.id)).status).toBe(200);
-    expect((await stats().json()).total).toBe(status === "APPROVED" ? 1 : 0);
-    expect((await list(get()).json()).items.length).toBe(
+    expect((await (await stats()).json()).total).toBe(
+      status === "APPROVED" ? 1 : 0,
+    );
+    expect((await (await list(get())).json()).items.length).toBe(
       status === "APPROVED" ? 1 : 0,
     );
   }
   expect(
     (await moderate(new Request(get(), { method: "DELETE" }), n.id)).status,
   ).toBe(200);
-  expect((await list(get(), true).json()).items).toEqual([]);
+  expect((await (await list(get(), true)).json()).items).toEqual([]);
 });
 it("rejects invalid content, automated submissions and excessive requests", async () => {
   for (const message of [
