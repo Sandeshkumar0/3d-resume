@@ -35,3 +35,20 @@ test("guide accepts keyboard control and opens the physical book", async ({
   await page.getByText("Close book").click();
   await expect(page.getByText("Open guestbook")).toBeVisible();
 });
+test("knock, follow, read and travel independently", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 700, height: 520 });
+  await page.goto("/house");
+  await page.getByText("Knock to enter").click();
+  await expect(page.getByText("Welcome to my world.")).toBeVisible({
+    timeout: 70000,
+  });
+  await page.locator("summary").click();
+  await expect(page.locator("article").first()).toContainText("Sandesh Kumar");
+  await page.getByLabel("Guide me to").selectOption("3");
+  await expect(page.locator("summary")).toContainText("Projects", {
+    timeout: 40000,
+  });
+  await page.getByText("Explore Projects").click();
+  await expect(page.locator("h1")).toHaveText("Engineering Lab");
+});
