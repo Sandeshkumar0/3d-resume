@@ -262,8 +262,12 @@ export default function Notebook({
                 <button type="button" onClick={() => see(!preview)}>
                   Preview signature
                 </button>
-                <button type="submit">
-                  {pending ? "Sending…" : "Sign guestbook"}
+                <button type="submit" disabled={loading || pending}>
+                  {loading
+                    ? "Loading guestbook…"
+                    : pending
+                      ? "Sending…"
+                      : "Sign guestbook"}
                 </button>
                 {preview && <Signature note={signature} />}
               </fieldset>

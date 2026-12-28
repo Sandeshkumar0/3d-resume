@@ -3,6 +3,14 @@ test("accessible notebook supports preview and keyboard signing", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/guestbook/stats", async (route) => {
+    await ready;
+    await route.continue();
+  });
   await page.goto("/house?book");
   await expect(
     page.getByRole("heading", { name: "Leave Your Mark" }),
@@ -12,13 +20,17 @@ test("accessible notebook supports preview and keyboard signing", async ({
   await page.getByRole("button", { name: "Nerd", exact: true }).click();
   await page.getByText("Preview signature").click();
   await expect(page.locator("article").last()).toContainText("Anonymous");
+  await expect(page.locator('button[type="submit"]')).toBeDisabled();
+  release();
   await page.route("**/api/guestbook", (route) =>
     route.fulfill({
       status: 201,
       json: { status: "PENDING", created_at: new Date().toISOString() },
     }),
   );
-  await page.getByText("Sign guestbook").press("Enter");
+  const sign = page.getByRole("button", { name: "Sign guestbook" });
+  await expect(sign).toBeEnabled();
+  await sign.press("Enter");
   await expect(page.getByRole("status")).toContainText("awaiting approval");
 });
 test("guide accepts keyboard control and opens the physical book", async ({
