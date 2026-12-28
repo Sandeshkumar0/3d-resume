@@ -1,9 +1,9 @@
 import { wood } from "./materials";
-import { useTexture, Sparkles } from "@react-three/drei";
+import { useTexture, Sparkles, Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace, Group, Mesh, MathUtils } from "three";
 import { useEffect, useMemo, useRef } from "react";
-import { type Note, colors } from "../../app/guestbook/ink";
+import { type Note, colors, Mascot } from "../../app/guestbook/ink";
 type XYZ = [number, number, number];
 export function Block({ at, d, c }: { at: XYZ; d: XYZ; c: string }) {
   return (
@@ -30,6 +30,7 @@ export function Print({
   h,
   at,
   flat = false,
+  hand = false,
 }: {
   lines: string[];
   bg?: string;
@@ -38,6 +39,7 @@ export function Print({
   h: number;
   at: XYZ;
   flat?: boolean;
+  hand?: boolean;
 }) {
   const text = lines.join("\n");
   const map = useMemo(() => {
@@ -58,12 +60,13 @@ export function Print({
     rows.forEach((s, i) => {
       ctx.font =
         (i ? "italic " : "") + Math.min(gap * 0.7, i ? 48 : 68) + "px Georgia";
+      if (hand) ctx.font = "64px Caveat, cursive";
       ctx.fillText(s, 384, (i + 1) * gap, 690);
     });
     const t = new CanvasTexture(cv);
     t.colorSpace = SRGBColorSpace;
     return t;
-  }, [text, bg, ink, w, h]);
+  }, [text, bg, ink, w, h, hand]);
   useEffect(() => () => map.dispose(), [map]);
   return (
     <mesh position={at} rotation-x={flat ? -Math.PI / 2 : 0}>
@@ -131,10 +134,12 @@ function Book({ open }: { open: boolean }) {
   );
 }
 export function Desk({
+  nearby,
   notes,
   open,
   read,
 }: {
+  nearby: boolean;
   notes: Note[];
   open: boolean;
   read: (n?: Note) => void;
@@ -227,18 +232,51 @@ export function Desk({
             read(n);
           }}
         >
+          <Block
+            at={[0, 0, -0.01]}
+            d={[0.734, 0.587, 0.015]}
+            c={i % 3 === 1 ? "#fffdfa" : "#daac6e"}
+          />
+          {i % 3 === 1 && (
+            <Block at={[0, 0.135, 0]} d={[0.65, 0.216, 0.01]} c="#c6dfd5" />
+          )}
+          {i % 3 === 2 && (
+            <group position={[-0.247, 0.19, 0.01]} rotation-z={0.15}>
+              <Print
+                at={[0, 0, 0]}
+                lines={["POST"]}
+                w={0.15}
+                h={0.11}
+                bg="#22645d"
+              />
+            </group>
+          )}
           <Print
+            hand
             lines={[
               n.message.slice(0, 17),
               n.message.slice(17, 34),
               n.visitor_name.slice(0, 18),
             ]}
             w={0.71}
-            h={0.55}
-            at={[0, 0, 0]}
+            h={0.415}
+            at={[0, -0.068, 0.009]}
             bg={["#ffdf93", "#faefe3", "#c6e2dd"][i % 3]}
             ink={colors[n.ink_color]}
           />
+          {nearby && n.avatar_id !== 0 && (
+            <Html
+              transform
+              position={[0.23, 0.182, 0.022]}
+              scale={0.2}
+              pointerEvents="none"
+              zIndexRange={[1, 0]}
+            >
+              <div style={{ pointerEvents: "none" }}>
+                <Mascot id={n.avatar_id} />
+              </div>
+            </Html>
+          )}
           <mesh position={[0, 0.24, 0.02]}>
             <sphereGeometry args={[0.025]} />
             <meshStandardMaterial color="#bc4434" />

@@ -137,3 +137,28 @@
     max-height: 48dvh;
   }
 }
+.folio .written time {
+  display: block;
+  width: max-content;
+  border: 2px double #9b4930;
+  color: #9b4930;
+  transform: rotate(-5deg);
+  padding: 1px 10px;
+  margin: 13px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio .written .hand {
+    animation: none;
+  }
+  .written .letter {
+    animation: stroke 0.13s both;
+  }
+  @keyframes stroke {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

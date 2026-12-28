@@ -281,16 +281,23 @@ function Scene(p: Props) {
         : !p.stop
           ? -0.12 * approach
           : 0;
-    const z = wall
-      ? center
-      : close
-        ? -10.08
-        : s.z + (portrait ? 4.85 : 3.35) + (1 - approach) * 6;
-    const y = wall
-      ? 1.52
-      : close
-        ? 2.14
-        : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
+    const desk = p.stop === 8 && p.here === 8 && !close;
+    const z = desk
+      ? portrait
+        ? -5.7
+        : -7.8
+      : wall
+        ? center
+        : close
+          ? -10.08
+          : s.z + (portrait ? 4.85 : 3.35) + (1 - approach) * 6;
+    const y = desk
+      ? 1.91
+      : wall
+        ? 1.52
+        : close
+          ? 2.14
+          : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
     camera.position.set(
       damp(camera.position.x, x),
       damp(camera.position.y, y),
@@ -299,17 +306,19 @@ function Scene(p: Props) {
     s.target.lerp(
       s.aim.set(
         wall ? -2.86 : x + s.jump * 1.53,
-        wall
-          ? focus
-            ? portrait
-              ? 1.21
+        desk
+          ? 1.37
+          : wall
+            ? focus
+              ? portrait
+                ? 1.21
+                : 1.56
               : 1.56
-            : 1.56
-          : close
-            ? 0.87
-            : p.stop
-              ? 0.81
-              : 0.77,
+            : close
+              ? 0.87
+              : p.stop
+                ? 0.81
+                : 0.77,
         wall
           ? center + (focus && !portrait ? 0.62 : 0)
           : close
@@ -380,7 +389,12 @@ function Scene(p: Props) {
           </mesh>
         )}
       </group>
-      <Desk notes={p.notes} open={p.open && p.here === 8} read={p.read} />
+      <Desk
+        nearby={p.here === 8 && !p.open}
+        notes={p.notes}
+        open={p.open && p.here === 8}
+        read={p.read}
+      />
     </>
   );
 }

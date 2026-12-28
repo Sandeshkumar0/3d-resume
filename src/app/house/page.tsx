@@ -129,6 +129,24 @@ function Visit() {
       {writing && (
         <div className="openBook">
           <Notebook
+            sound={() => {
+              const a = audio.current;
+              if (!a || !sound) return;
+              const buffer = a.createBuffer(1, a.sampleRate, a.sampleRate);
+              const samples = buffer.getChannelData(0);
+              for (let i = 0; i < samples.length; i++)
+                samples[i] =
+                  (Math.random() - 0.5) *
+                  0.037 *
+                  Math.sin((i * 24) / a.sampleRate) ** 4;
+              const source = a.createBufferSource(),
+                filter = a.createBiquadFilter();
+              filter.type = "bandpass";
+              filter.frequency.value = 3400;
+              source.buffer = buffer;
+              source.connect(filter).connect(a.destination);
+              source.start();
+            }}
             selected={note}
             close={() => {
               unfold(false);
@@ -242,6 +260,16 @@ function Visit() {
               </button>
             ))}
           </div>
+        )}
+        {here === 8 && stop === 8 && !open && notes.length > 0 && (
+          <details className="exhibit">
+            <summary>Read the visitor wall</summary>
+            {notes.slice(0, 6).map((n) => (
+              <button key={n.id} onClick={() => read(n)}>
+                {n.visitor_name} · {n.message.slice(0, 22)}
+              </button>
+            ))}
+          </details>
         )}
         <div className="visitFoot">
           {!stop ? (

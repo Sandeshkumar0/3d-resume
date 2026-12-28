@@ -21,9 +21,11 @@ const empty = {
   website: "",
 };
 export default function Notebook({
+  sound,
   selected,
   close,
 }: {
+  sound?: () => void;
   selected?: Note;
   close?: () => void;
 }) {
@@ -129,7 +131,7 @@ export default function Notebook({
           <h2>{stamp ? "Signed in ink" : "A page for you"}</h2>
           {stamp ? (
             <div className="written">
-              <Signature note={signature} />
+              <Signature writing note={signature} />
               <div role="status">
                 Thank you. Your message is awaiting approval.
               </div>
@@ -157,6 +159,7 @@ export default function Notebook({
                     body: JSON.stringify(form),
                   });
                   stampAt(result.created_at);
+                  sound?.();
                 } catch (err) {
                   fail((err as Error).message);
                 } finally {
