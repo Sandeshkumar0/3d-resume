@@ -1,0 +1,86 @@
+.visit {
+  position: fixed;
+  inset: 0;
+  background: #29201b;
+  color: #fff6df;
+}
+.visitTop,
+.visitFoot,
+.visitTitle {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  padding: 8px;
+}
+.visitTop {
+  top: 0;
+  background: linear-gradient(#271708aa, transparent);
+}
+.visitFoot {
+  bottom: 1.5%;
+}
+.visit :is(button, a, select) {
+  pointer-events: auto;
+  background: #261c17ed;
+  padding: 11px 17px;
+  border: 1px solid #dcb98980;
+  border-radius: 28px;
+  font:
+    500 14px "Inter Variable",
+    sans-serif;
+}
+.visitFoot :first-child {
+  background: #ffdfad;
+  color: #321e12;
+}
+.visitTitle {
+  top: 12%;
+  font: italic clamp(24px, 3.5vw, 55px) Georgia;
+  text-shadow: 0 2px 7px #281d11;
+  text-align: center;
+}
+@media (max-width: 660px) {
+  .visitTitle {
+    top: 16%;
+  }
+  .visit :is(button, a, select) {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .visitFoot {
+    bottom: 0;
+  }
+}
+.openBook {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 3;
+}
+.openBook .folio {
+  background: #1b0d0488;
+}
+.visit .exhibit {
+  position: absolute;
+  top: 23%;
+  left: 3%;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #231b16e8;
+  color: #fff0d5;
+  max-width: min(380px, 94vw);
+  max-height: 51%;
+  overflow: auto;
+  font-size: 14px;
+}
+.exhibit summary {
+  cursor: pointer;
+}
+.visit .exhibit h2 {
+  font-size: 20px;
+}

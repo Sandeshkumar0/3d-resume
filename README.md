@@ -94,3 +94,23 @@ Click the portrait, scroll down, or swipe up to enter the house. Use the top-rig
 The document scroll range is normalized in src/data/walk.ts. Each room has an approach, reading interval and retreat. The longer trophy and staircase intervals show the verified records in order. Walk.tsx combines a perspective hallway render, paired hinged CSS door leaves and the WebGL room renderer. Stairs.tsx projects a stair reference onto a mesh with individual riser boundaries. The telescope uses a magnified skyline from the terrace render. The guided sequence uses separate views with shared controls.
 
 Each room uses a framed inscription from src/data/frames.ts. The inscriptions share the camera transform with the room image. All eight rooms use a shared album layout. Multi-entry chapters use a curved paper turn built from 32 independently shaded strips in CSS perspective, with a single page on small displays and instant navigation when reduced motion is enabled. Select the frame for a readable close-up. The simulated terminal accepts slash commands such as `/experience` and `/help`, with arrow keys for history. In the Memory Gallery, select a year to jump to the corresponding step or keep scrolling to pull back and climb. The stair labels and camera share the projection calculations in src/data/steps.ts. The tour uses projected imagery with guided movement, so visitors cannot walk freely behind the frames.
+
+## Ginger's house and guestbook
+
+Choose **Cat tour** from the portfolio or open `/house`. Knock and choose a stop. Each exhibit can be read in place or opened in the original portfolio. The cat follows an unobstructed central aisle with short jumps onto the sofa and desk. Keep the aisle clear when editing furniture. The guide uses scripted waypoints and does not follow visitors into the separate projected tour. The original room renderer and direct résumé remain available.
+
+Open `/house?book` for the desk or `/guestbook` for the keyboard and text view. Reduced motion and missing WebGL redirect the guided experience to this view. Up to six approved notes appear on the physical wall. Eight entries fit on each public API page. The notebook never publishes submitted content until a moderator approves it.
+
+### Set up storage and moderation
+
+1. Use Node 24. For local development SQLite creates `private/book.sqlite` on first request. Set `BOOK_PATH` to move it to a writable persistent volume. Keep the SQLite file, WAL and backups outside public assets.
+2. On Vercel set the server-only `BOOK_DATABASE_URL` to a dedicated PostgreSQL database URL with verified TLS. Use a pooled endpoint for serverless deployments. Initial setup creates the guestbook and limits tables and the publication index. The database account needs permission to create them. Use separate databases for previews and production. Local data does not migrate automatically.
+3. Generate a random administrator key with `openssl rand -hex 32`. Keep it in a password manager and set `BOOK_ADMIN` in the server environment. Do not use a public environment variable. Missing or short keys disable admin access. Restart or redeploy after changing settings.
+4. Access `/admin/guestbook` over HTTPS. Enter the key and choose **Load entries**. Approve, reject, feature, delete or export approved signatures. Lock the dashboard after use. Rotate the server key if disclosed.
+5. Enable `BOOK_TRUST_PROXY=1` only behind a proxy that overwrites X-Real-IP and prevents direct access to the origin. This allows five submissions per ten minutes per hashed address. The fallback shares 30 requests per ten minutes across all visitors. Add edge request limits before public launch. The local spam rules and language flags are basic moderation aids.
+
+### Verification and asset budget
+
+Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Install Chromium through Playwright or provide CHROMIUM_PATH. Unit tests use isolated in-memory SQLite. The browser preview test mocks the signing response to avoid publishing test data.
+
+The original Blender rig is approximately 667 KiB. Rebuild from the repository root with `blender -b -P scripts/ginger.py`. Runtime bone poses blend using damping and distance-based leg motion. The model is stylized and has no baked motion clips. The guided canvas caps DPR at 1.35 and reuses three 256-square maps for wood, fur and the contact shadow. Hardware frame rates and physical mobile devices remain unmeasured.

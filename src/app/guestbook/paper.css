@@ -1,0 +1,139 @@
+@font-face {
+  font-family: Caveat;
+  src: url(/ink.woff2);
+}
+.folio {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at top left, #966443, #301911 85%);
+  padding: 4vw;
+  color: #462e21;
+  font:
+    15px/1.5 "Inter Variable",
+    sans-serif;
+}
+.folio .binding {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1100px;
+  margin: auto;
+  border: 12px solid #592917;
+  border-radius: 15px;
+  box-shadow:
+    0 25px 55px #100702aa,
+    0 0 0 2px #b17c49;
+}
+.folio section {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 44px);
+  background: linear-gradient(90deg, #dfcbab, #fff7e4 7%, #fcf2d9 95%, #d1bb95);
+  max-height: 85dvh;
+  overflow: auto;
+}
+.folio h1,
+.folio h2 {
+  font: italic clamp(28px, 3vw, 44px) Georgia;
+  margin: 8px 0 18px;
+}
+.folio .ribbon,
+.folio time,
+.folio .ledger {
+  letter-spacing: 0.1em;
+  font: 12px/2 monospace;
+  text-transform: uppercase;
+  color: #765139;
+}
+.folio article {
+  padding: 16px 0;
+  border-top: 1px solid #916f5355;
+  overflow-wrap: anywhere;
+}
+.folio article svg {
+  float: right;
+}
+.folio .hand {
+  font:
+    25px/32px Caveat,
+    cursive;
+  white-space: pre-wrap;
+  background: repeating-linear-gradient(
+    transparent 0 31px,
+    #ad937657 31px 32px
+  );
+}
+.folio button,
+.folio a,
+.folio select {
+  display: inline-block;
+  padding: 9px 12px;
+  border: 1px solid #846043;
+  border-radius: 6px;
+  margin: 5px 4px 6px 0;
+}
+.folio :is(button, a):hover,
+.folio button[aria-pressed="true"],
+.folio button[type="submit"] {
+  background: #523323;
+  color: white;
+}
+.folio :focus-visible {
+  outline-color: #185681;
+}
+.folio button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.folio label {
+  display: block;
+  margin: 9px 0;
+}
+.folio input:not([type="checkbox"]),
+.folio textarea {
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid #af8667;
+  font-size: 18px;
+  padding: 4px;
+}
+.folio .faces {
+  display: flex;
+  flex-wrap: wrap;
+}
+.folio .faces button {
+  padding: 3px;
+}
+.folio [role="alert"] {
+  color: #96221b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .written .hand {
+    animation: ink 1.45s both;
+  }
+  @keyframes ink {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .folio section:first-child {
+    animation: turnSheet 0.45s;
+    transform-origin: right;
+  }
+  @keyframes turnSheet {
+    from {
+      transform: perspective(900px) rotateY(64deg);
+    }
+  }
+}
+@media (max-width: 740px) {
+  .folio .binding {
+    grid-template-columns: 100%;
+  }
+  .folio section {
+    max-height: none;
+  }
+  .folio section:first-child {
+    max-height: 48dvh;
+  }
+}

@@ -300,6 +300,13 @@ export default function Home() {
           )}
           <div className="shortcuts">
             <a
+              href="/house"
+              aria-label="3D cat tour and guestbook"
+              style={{ width: "auto", padding: "0 12px", fontSize: 13 }}
+            >
+              Cat tour
+            </a>
+            <a
               aria-label="Download résumé PDF"
               title="Download résumé PDF"
               href={pdf}
