@@ -1,4 +1,4 @@
-import { memo, useRef } from "react";
+import { memo, useRef, Suspense } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import { Group, MathUtils } from "three";
@@ -55,6 +55,10 @@ function Glow({ x = 0, y = 2, z = 0.16, w = 3, h = 3 }) {
   );
 }
 function garden(b: Put) {
+  b(0, -0.045, 1.2, 6.4, 0.09, 1.6, walnut);
+  b(0, 3.86, 1.2, 6.4, 0.16, 1.6, walnut);
+  for (const s of [-1, 1])
+    b(s * 3.27, 1.94, 1.2, 0.14, 3.88, 1.6, pine, "stone");
   b(0, -0.13, 5, 32, 0.2, 18, "#456143", "stone");
   for (let j = 0; j < 16; j++)
     for (let i = -1; i <= 1; i++)
@@ -413,7 +417,14 @@ function Terminal({ active, study }: { active: boolean; study: boolean }) {
     </>
   );
 }
-export function Preview({
+export function Preview(props: Parameters<typeof Photograph>[0]) {
+  return (
+    <Suspense fallback={null}>
+      <Photograph {...props} />
+    </Suspense>
+  );
+}
+function Photograph({
   src,
   w,
   h,

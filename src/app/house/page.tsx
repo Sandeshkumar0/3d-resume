@@ -1,11 +1,19 @@
 "use client";
 import Link from "next/link";
+import { useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { discoveries, rooms, stops } from "../../three/house/behavior";
-import { awards, names, sections } from "../../data/resume";
+import { discoveries } from "../../three/house/behavior";
+import {
+  awards,
+  pdf,
+  github,
+  linkedin,
+  email,
+  projects,
+} from "../../data/resume";
 import { request, type Note } from "../guestbook/ink";
 import "./tour.css";
 const House = dynamic(() => import("../../three/house/House"), {
@@ -13,12 +21,29 @@ const House = dynamic(() => import("../../three/house/House"), {
   loading: () => <div>Opening the house…</div>,
 });
 const Notebook = dynamic(() => import("../guestbook/Notebook"));
+import {
+  chapters,
+  chapter,
+  end,
+  last,
+  indexAt,
+  stations,
+  titles,
+} from "../../data/journey";
+const Study = dynamic(() => import("./Study"));
 function Visit() {
   const q = useSearchParams();
-  const start = q.has("book") || q.has("exit") ? 8 : 0;
-  const [stop, move] = useState(q.has("exit") ? 9 : start),
-    [here, arrive] = useState(-1),
-    [open, unfold] = useState(false),
+  const start = q.has("book") || q.has("exit") ? end : 0;
+  const [stop, arrive] = useState(start),
+    [menu, toggle] = useState(""),
+    [lite, light] = useState(false),
+    [focus, focusOn] = useState(-1),
+    [honor, choose] = useState(-1);
+  const scroller = useRef<HTMLDivElement>(null),
+    progress = useRef(stations[start]),
+    intro = useRef<HTMLDivElement>(null),
+    returnTo = useRef<HTMLElement | null>(null);
+  const [open, unfold] = useState(false),
     [writing, write] = useState(false),
     [notes, set] = useState<Note[]>([]),
     [note, select] = useState<Note>(),
@@ -28,14 +53,87 @@ function Visit() {
     [wait, ready] = useState(true);
   const [finds, found] = useState<string[]>([]),
     [returning, welcome] = useState(false);
-  const [honor, choose] = useState(-1);
+
+  const locked = focus >= 0 || open;
   useEffect(() => {
-    function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") choose(-1);
+    const v = scroller.current!;
+    v.scrollTop = progress.current * (v.scrollHeight - v.clientHeight);
+    function resize() {
+      v.scrollTop = progress.current * (v.scrollHeight - v.clientHeight);
     }
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
   }, []);
+  function visit(i: number) {
+    if (!stop) cue(true);
+    const v = scroller.current!;
+    const n = Math.min(end, Math.max(0, i));
+    v.scrollTop = stations[n] * (v.scrollHeight - v.clientHeight);
+    progress.current = stations[n];
+    toggle("");
+  }
+  const show = useCallback(
+    (i: number, h = 0) => {
+      if (focus < 0) {
+        returnTo.current = document.activeElement as HTMLElement;
+        history.pushState({ ...history.state, study: true }, "", location.href);
+      }
+      focusOn(i);
+      choose(i === last + 1 ? h : -1);
+      toggle("");
+    },
+    [focus],
+  );
+  function close() {
+    if (history.state?.study) history.back();
+    else focusOn(-1);
+  }
+  useEffect(() => {
+    function back() {
+      focusOn(-1);
+      choose(-1);
+      requestAnimationFrame(() =>
+        (returnTo.current?.isConnected && returnTo.current !== document.body
+          ? returnTo.current
+          : scroller.current?.querySelector<HTMLButtonElement>(
+              ".base div button",
+            )
+        )?.focus({ preventScroll: true }),
+      );
+    }
+    function keys(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        toggle("");
+        if (open) {
+          write(false);
+          unfold(false);
+        }
+        return;
+      }
+      if (locked || e.altKey || e.metaKey || e.ctrlKey) return;
+      const dir = ["ArrowDown", "PageDown", "ArrowRight"].includes(e.key)
+        ? 1
+        : ["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)
+          ? -1
+          : 0;
+      if (dir) {
+        e.preventDefault();
+        visit(indexAt(progress.current) + dir);
+      }
+    }
+    window.addEventListener("popstate", back);
+    window.addEventListener("keydown", keys);
+    return () => {
+      window.removeEventListener("popstate", back);
+      window.removeEventListener("keydown", keys);
+    };
+  });
+  useEffect(() => {
+    if (open) {
+      const id = setTimeout(() => write(true), 1250);
+      return () => clearTimeout(id);
+    }
+  }, [open]);
   const audio = useRef<AudioContext | null>(null),
     hits = useRef(0);
   useEffect(() => {
@@ -43,7 +141,7 @@ function Visit() {
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !document.createElement("canvas").getContext("webgl2")
     ) {
-      location.replace(q.has("exit") ? "/#Entrance" : "/guestbook");
+      location.replace(start ? "/guestbook" : "/resume");
       return;
     }
     const frame = requestAnimationFrame(() => {
@@ -62,7 +160,7 @@ function Visit() {
       .then((data) => set(data.items))
       .catch(() => set([]));
     return () => cancelAnimationFrame(frame);
-  }, [q]);
+  }, [start]);
   function cue(knock = false) {
     const a = audio.current;
     if (!sound || !a) return;
@@ -81,6 +179,10 @@ function Visit() {
     o.stop(t + 0.53);
   }
   function react(kind: string) {
+    if (kind === "menu") {
+      toggle(menu === "cat" ? "" : "cat");
+      return;
+    }
     if (discoveries.includes(kind) && !finds.includes(kind)) {
       const next = [...finds, kind];
       found(next);
@@ -94,35 +196,17 @@ function Visit() {
     }
     change({ kind });
   }
-  function visit(i: number) {
-    if (!stop) cue(true);
-    choose(-1);
-    move(i);
-    unfold(false);
-    write(false);
-  }
+
   function read(n?: Note) {
     select(n);
-    choose(-1);
-    move(8);
     unfold(true);
+    toggle("");
   }
-  const room = rooms[stop];
-  const entries =
-    sections[
-      [
-        "",
-        "about",
-        "education",
-        "projects",
-        "experience",
-        "skills",
-        "achievements",
-        "contact",
-      ][stop]
-    ];
+  const c = chapter(stop),
+    project = projects[stop - 3];
   return (
     <>
+      {focus >= 0 && <Study i={focus} h={honor} show={show} close={close} />}
       {writing && (
         <div className="openBook">
           <Notebook
@@ -153,164 +237,199 @@ function Visit() {
           />
         </div>
       )}
-      <div className="visit" inert={writing}>
-        {!wait && (
-          <House
-            {...{
-              honor,
-              choose,
-              start,
-              here,
-              stop,
-              hidden,
-              notes,
-              action,
-              react,
-              visit,
-              read,
-              arrive,
-              open,
-            }}
-            finished={() => write(true)}
-          />
-        )}
-        <div className="visitTop">
-          <Link href="/#Ground-Floor">Explore independently</Link>
-          <a href="/resume">Résumé</a>
-          <a href="/guestbook">Text guestbook</a>
-          <button onClick={() => hide(!hidden)}>
-            {hidden ? "Show cat" : "Hide cat"}
-          </button>
-          <button
-            aria-pressed={sound}
-            onClick={() => {
-              if (!audio.current) audio.current = new AudioContext();
-              audio.current.resume();
-              enable(!sound);
-            }}
-          >
-            Sound {sound ? "on" : "off"}
-          </button>
-        </div>
-        <div
-          className={stop === 6 && honor >= 0 ? "sr-only" : "visitTitle"}
-          aria-live="polite"
-        >
-          {here !== stop
-            ? "Following the path…"
-            : stop === 9
-              ? "Thanks for being a small part of my journey."
-              : stop === 1
-                ? "Welcome to my world."
-                : stop === 8
-                  ? "Leave Your Mark"
-                  : stop === 0
-                    ? returning
-                      ? "Welcome back."
-                      : "Meet Ginger."
-                    : stops[stop]}
-        </div>
-        {stop === 6 && here === 6 && (
-          <section className="honors" aria-label="Achievement frames">
-            {honor < 0 ? (
-              <div className="frameList">
-                {awards.map((a, i) => (
-                  <button key={a.title} onClick={() => choose(i)}>
-                    {a.title.split(" · ")[0]}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <article className="honorCard" aria-live="polite">
-                <small>Milestone 0{honor + 1} / 03</small>
-                <h2>{awards[honor].title}</h2>
-                <p>{awards[honor].body}</p>
-                <button onClick={() => choose((honor + 1) % awards.length)}>
-                  Next frame →
-                </button>
-                <button onClick={() => choose(-1)}>All frames</button>
-              </article>
-            )}
-          </section>
-        )}
-        {entries && stop !== 6 && here === stop && (
-          <details key={stop} className="exhibit">
-            <summary>{stops[stop]} · Read here</summary>
-            {entries.map((entry) => (
-              <article key={entry.title}>
-                <h2>{entry.title}</h2>
-                <p>{entry.body}</p>
-              </article>
-            ))}
-          </details>
-        )}
-        {!stop && !hidden && (
-          <div className="finds">
-            <span role="status">
-              {finds.length === 3
-                ? "✦ Ginger’s friend"
-                : finds.length + " / 3 discoveries"}
-            </span>
-            {discoveries.map((k, i) => (
+
+      <div
+        className="journey"
+        ref={scroller}
+        inert={locked}
+        style={{ overflowY: locked ? "hidden" : "auto" }}
+        onScroll={(e) => {
+          if (locked) return;
+          const v = e.currentTarget;
+          progress.current = Math.max(
+            0,
+            Math.min(1, v.scrollTop / (v.scrollHeight - v.clientHeight)),
+          );
+          if (intro.current)
+            intro.current.style.opacity = String(
+              Math.max(0, 1 - progress.current / 0.037),
+            );
+        }}
+      >
+        <div className="stage">
+          {!wait && (
+            <House
+              {...{
+                progress,
+                stop,
+                arrive,
+                visit,
+                focus,
+                honor,
+                show,
+                hidden,
+                lite,
+                open,
+                writing,
+                notes,
+                read,
+                action,
+                react,
+              }}
+            />
+          )}
+          <div className="mast">
+            <a href="/resume" aria-label="Sandesh Kumar · Quick Portfolio">
+              <b>SK</b> <span>Sandesh Kumar</span>
+            </a>
+            <div>
               <button
-                key={k}
-                data-found={finds.includes(k)}
-                onClick={() => react(k)}
+                aria-pressed={sound}
+                onClick={() => {
+                  if (!audio.current) audio.current = new AudioContext();
+                  audio.current.resume();
+                  enable(!sound);
+                }}
               >
-                {["Yarn ball", "Cardboard box", "Food bowl"][i]}
+                Sound {sound ? "on" : "off"}
               </button>
-            ))}
+              <button
+                aria-expanded={menu === "nav"}
+                onClick={() => toggle(menu === "nav" ? "" : "nav")}
+              >
+                Menu
+              </button>
+              <a href={pdf}>Résumé ↗</a>
+            </div>
           </div>
-        )}
-        {here === 8 && stop === 8 && !open && notes.length > 0 && (
-          <details className="exhibit">
-            <summary>Read the visitor wall</summary>
-            {notes.slice(0, 6).map((n) => (
-              <button key={n.id} onClick={() => read(n)}>
-                {n.visitor_name} · {n.message.slice(0, 22)}
+          {menu && (
+            <nav
+              className="drawer"
+              aria-label={menu === "nav" ? "Menu" : "Ginger"}
+            >
+              <button onClick={() => toggle("")}>Close ×</button>
+              {menu === "nav" ? (
+                <>
+                  <a href="/resume">Quick Portfolio</a>
+                  <Link href="/#Ground-Floor">Explore independently</Link>
+                  <Link href="/#Engineering-Lab">Explore Projects ↗</Link>
+                  <a href="/guestbook">Text guestbook</a>
+                  <button onClick={() => light(!lite)} aria-pressed={lite}>
+                    Lightweight mode {lite ? "on" : "off"}
+                  </button>
+                  <button onClick={() => hide(!hidden)}>
+                    {hidden ? "Show cat" : "Hide cat"}
+                  </button>
+                  {!hidden && (
+                    <button onClick={() => toggle("cat")}>Meet Ginger</button>
+                  )}
+                  {chapters.map((v, j) => (
+                    <button
+                      key={v}
+                      onClick={() =>
+                        visit(stations.findIndex((_, k) => chapter(k) === j))
+                      }
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <button onClick={() => react("pet")}>Pet cat</button>
+                  <button onClick={() => react("meow")}>Meow</button>
+                  {!stop && (
+                    <>
+                      <span role="status">
+                        {finds.length === 3
+                          ? "Ginger’s friend"
+                          : finds.length + " / 3 discoveries"}
+                      </span>
+                      {discoveries.map((k, j) => (
+                        <button key={k} onClick={() => react(k)}>
+                          {["Yarn ball", "Cardboard box", "Food bowl"][j]}
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </>
+              )}
+            </nav>
+          )}
+          <nav className="rail" aria-label="Chapters">
+            {chapters.map((name, j) => (
+              <button
+                key={name}
+                title={name}
+                aria-label={name}
+                aria-current={c === j ? "step" : undefined}
+                onClick={() =>
+                  visit(stations.findIndex((_, k) => chapter(k) === j))
+                }
+              >
+                <i />
               </button>
             ))}
-          </details>
-        )}
-        <div className="visitFoot">
-          {!stop ? (
-            <button onClick={() => visit(1)}>Knock to enter</button>
-          ) : (
-            <>
-              <select
-                aria-label="Guide me to"
-                value={stop}
-                onChange={(e) => visit(+e.target.value)}
-              >
-                {stops.slice(1).map((v, i) => (
-                  <option value={i + 1} key={v}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-              {!!room && (
-                <a href={"/#" + names[room].replaceAll(" ", "-")}>
-                  Explore {stops[stop]} ↗
-                </a>
-              )}
-              {stop === 8 ? (
-                <button disabled={open} onClick={() => read()}>
-                  {open ? "Opening…" : "Open guestbook"}
-                </button>
-              ) : stop === 9 ? (
-                <Link href="/#Entrance">Exit</Link>
+          </nav>
+          {!stop && (
+            <div ref={intro} className="intro">
+              <small>{returning ? "Welcome back" : "Welcome home"}</small>
+              <h1>Hi, I’m Sandesh.</h1>
+              <p>Welcome to my little corner of the internet.</p>
+            </div>
+          )}
+          {stop === end && (
+            <div className="farewell">
+              <p>Thanks for being a small part of my journey.</p>
+              <a href={github}>GitHub</a>
+              <a href={linkedin}>LinkedIn</a>
+              <a href={"mailto:" + email}>Email</a>
+            </div>
+          )}
+          <div className="base">
+            <button
+              aria-label="Previous"
+              disabled={!stop}
+              onClick={() => visit(stop - 1)}
+            >
+              ←
+            </button>
+            <div aria-live="polite">
+              {!stop ? (
+                <button onClick={() => visit(1)}>Scroll to follow me ↓</button>
+              ) : stop === end ? (
+                <button onClick={() => read()}>Sign the guestbook ↗</button>
+              ) : stop === last + 1 ? (
+                <div className="awards">
+                  {awards.map((a, j) => (
+                    <button
+                      key={j}
+                      aria-label={a.title.split(" · ")[0]}
+                      onClick={() => show(stop, j)}
+                    >
+                      <span className="awardIndex">{j + 1}</span>
+                      <span className="awardName">
+                        {a.title.split(" · ")[0]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               ) : (
-                <button onClick={() => visit(8)}>Guestbook →</button>
+                <button onClick={() => show(stop)}>
+                  {project ? "Explore " + project.title : titles[stop]} ↗
+                </button>
               )}
-            </>
-          )}
-          {!hidden && (
-            <>
-              <button onClick={() => react("pet")}>Pet cat</button>
-              <button onClick={() => react("meow")}>Meow</button>
-            </>
-          )}
+            </div>
+            {stop === end ? (
+              <Link href="/#Entrance">Exit</Link>
+            ) : (
+              <button aria-label="Next" onClick={() => visit(stop + 1)}>
+                →
+              </button>
+            )}
+          </div>
         </div>
+        <div style={{ height: "2400svh" }} aria-hidden="true" />
       </div>
     </>
   );
