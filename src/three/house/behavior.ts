@@ -24,7 +24,7 @@ export const activities = [
   "sit",
 ];
 export function goal(i: number) {
-  return i === 9 ? 3.4 : 3.4 - i * 1.65;
+  return i === 9 || !i ? 3.4 : 1.56 - i * 1.42;
 }
 export function behavior(
   speed: number,

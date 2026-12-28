@@ -65,3 +65,22 @@
 .openBook .folio {
   background: #1b0d0488;
 }
+.visit .exhibit {
+  position: absolute;
+  top: 23%;
+  left: 3%;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #231b16e8;
+  color: #fff0d5;
+  max-width: min(380px, 94vw);
+  max-height: 51%;
+  overflow: auto;
+  font-size: 14px;
+}
+.exhibit summary {
+  cursor: pointer;
+}
+.visit .exhibit h2 {
+  font-size: 20px;
+}

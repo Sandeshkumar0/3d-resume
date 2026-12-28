@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { rooms, stops } from "../../three/house/behavior";
-import { names } from "../../data/resume";
+import { names, sections } from "../../data/resume";
 import { request, type Note } from "../guestbook/ink";
 import "./tour.css";
 const House = dynamic(() => import("../../three/house/House"), {
@@ -78,6 +78,19 @@ function Visit() {
     unfold(true);
   }
   const room = rooms[stop];
+  const entries =
+    sections[
+      [
+        "",
+        "about",
+        "education",
+        "projects",
+        "experience",
+        "skills",
+        "achievements",
+        "contact",
+      ][stop]
+    ];
   return (
     <>
       {writing && (
@@ -141,6 +154,17 @@ function Visit() {
                     ? "Sandesh Kumar"
                     : stops[stop]}
         </div>
+        {entries && here === stop && (
+          <details key={stop} className="exhibit">
+            <summary>{stops[stop]} · Read here</summary>
+            {entries.map((entry) => (
+              <article key={entry.title}>
+                <h2>{entry.title}</h2>
+                <p>{entry.body}</p>
+              </article>
+            ))}
+          </details>
+        )}
         <div className="visitFoot">
           {!stop ? (
             <button onClick={() => visit(1)}>Knock to enter</button>

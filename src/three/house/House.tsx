@@ -30,6 +30,47 @@ function Gallery() {
   );
   return (
     <>
+      <group position={[1.78, 0, goal(1)]}>
+        <Block at={[0, 0.21, 0]} d={[1.59, 0.39, 1.04]} c="#254d49" />
+        <Block at={[0, 0.45, 0]} d={[1.62, 0.15, 1.06]} c="#48756a" />
+        <Block at={[0, 0.72, -0.56]} d={[1.64, 0.74, 0.19]} c="#295d55" />
+        {[-0.75, 0.75].map((x) => (
+          <Block key={x} at={[x, 0.55, 0]} d={[0.16, 0.42, 1.05]} c="#346159" />
+        ))}
+      </group>
+      <group position={[-1.34, 0, goal(2)]}>
+        {["#2c5763", "#c88546", "#8e4233", "#d2b367"].map((c, i) => (
+          <Block
+            key={c}
+            at={[0, 0.045 + i * 0.09, 0]}
+            d={[0.46 + i * 0.02, 0.085, 0.39]}
+            c={c}
+          />
+        ))}
+      </group>
+      {[3, 5].map((i) => (
+        <group key={i} position={[1.77, 0, goal(i)]}>
+          <Block at={[0, 0.69, 0]} d={[1.7, 0.08, 1.09]} c="#90532f" />
+          {[-0.74, 0.74].map((x) => (
+            <Block
+              key={x}
+              at={[x, 0.33, 0]}
+              d={[0.09, 0.66, 0.89]}
+              c="#613821"
+            />
+          ))}
+          <Block at={[0.42, 0.76, 0.16]} d={[0.67, 0.05, 0.27]} c="#1c242b" />
+          <Block at={[0.4, 1.1, -0.41]} d={[0.85, 0.6, 0.07]} c="#152528" />
+          <Print
+            at={[0.4, 1.1, -0.37]}
+            w={0.8}
+            h={0.54}
+            lines={i === 3 ? ["eUdyaan", "Projects"] : [">_", "Developer desk"]}
+            bg="#14242b"
+            ink="#7ff3cb"
+          />
+        </group>
+      ))}
       <Sky sunPosition={[4, 1, -7]} turbidity={6} />
       <hemisphereLight intensity={1.64} groundColor="#ac7950" color="#fff4de" />
       <directionalLight position={[4, 8, 6]} intensity={2.1} color="#ffdaa1" />
@@ -124,6 +165,8 @@ function Scene(p: Props) {
     handle = useRef<Group>(null),
     guide = useRef<Group>(null);
   const state = useRef({
+    jump: 0,
+    perch: 0,
     z: goal(p.start),
     time: 0,
     knock: p.start ? 5 : 0,
@@ -171,8 +214,18 @@ function Scene(p: Props) {
       s.age = 0;
     }
     const gap = goal(p.stop) - s.z;
+    // Return to the aisle before travelling to another exhibit.
+    if (!s.jump && Math.abs(gap) < 0.012 && [1, 5].includes(p.stop))
+      s.perch = p.stop;
+    s.jump = MathUtils.clamp(
+      s.jump + (s.perch === p.stop && s.perch ? 1 : -1) * dt * 1.65,
+      0,
+      1,
+    );
+    if (!s.jump) s.perch = 0;
+
     const speed =
-      k < 1.88
+      k < 1.88 || s.jump > 0
         ? 0
         : Math.sign(gap) *
           Math.min(Math.abs(gap) * 4, Math.abs(gap) > 2 ? 2.45 : 1.18);
@@ -185,8 +238,11 @@ function Scene(p: Props) {
       p.arrive(p.stop);
     }
     guide.current!.position.set(
-      p.stop === 8 ? -0.53 * MathUtils.smoothstep(-s.z, 8, 9.8) : 0,
-      0.01,
+      s.jump * (s.perch === 1 ? 1.68 : 1.43) -
+        0.55 * MathUtils.smoothstep(-s.z, 8, 9.8),
+      0.01 +
+        s.jump * (s.perch === 1 ? 0.525 : 0.73) +
+        Math.sin(Math.PI * s.jump) * 0.69,
       s.z,
     );
     const portrait = size.width < size.height;
@@ -199,7 +255,7 @@ function Scene(p: Props) {
     const z = close
       ? -10.08
       : s.z + (portrait ? 3.65 : 2.94) + (1 - approach) * 6;
-    const y = close ? 2.14 : 1.36 + (1 - approach) * 2.1;
+    const y = close ? 2.14 : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
     camera.position.set(
       damp(camera.position.x, x),
       damp(camera.position.y, y),
@@ -207,7 +263,7 @@ function Scene(p: Props) {
     );
     s.target.lerp(
       s.aim.set(
-        x,
+        x + s.jump * 1.53,
         close ? 0.87 : p.stop ? 0.81 : 0.89,
         close ? -10.75 : s.z - 1.03,
       ),
