@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { rooms, stops } from "../../three/house/behavior";
+import { discoveries, rooms, stops } from "../../three/house/behavior";
 import { names, sections } from "../../data/resume";
 import { request, type Note } from "../guestbook/ink";
 import "./tour.css";
@@ -26,6 +26,9 @@ function Visit() {
     [sound, enable] = useState(false),
     [action, change] = useState({ kind: "sit" }),
     [wait, ready] = useState(true);
+  const [finds, found] = useState<string[]>([]),
+    [returning, welcome] = useState(false);
+  const busy = useRef(0);
   const audio = useRef<AudioContext | null>(null),
     hits = useRef(0);
   useEffect(() => {
@@ -33,15 +36,26 @@ function Visit() {
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !document.createElement("canvas").getContext("webgl2")
     ) {
-      location.replace("/guestbook");
+      location.replace(q.has("exit") ? "/#Entrance" : "/guestbook");
       return;
     }
-    const frame = requestAnimationFrame(() => ready(false));
+    const frame = requestAnimationFrame(() => {
+      ready(false);
+      try {
+        welcome(localStorage.getItem("ginger:seen") === "1");
+        localStorage.setItem("ginger:seen", "1");
+        const saved = JSON.parse(localStorage.getItem("ginger:finds") || "[]");
+        if (Array.isArray(saved))
+          found(discoveries.filter((k) => saved.includes(k)));
+      } catch {
+        /* Tour also works with storage blocked. */
+      }
+    });
     request("/api/guestbook")
       .then((data) => set(data.items))
       .catch(() => set([]));
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [q]);
   function cue(knock = false) {
     const a = audio.current;
     if (!sound || !a) return;
@@ -60,6 +74,15 @@ function Visit() {
     o.stop(t + 0.53);
   }
   function react(kind: string) {
+    if (kind === "look" && performance.now() < busy.current) return;
+    if (kind !== "look") busy.current = performance.now() + 3400;
+    if (discoveries.includes(kind) && !finds.includes(kind)) {
+      const next = [...finds, kind];
+      found(next);
+      try {
+        localStorage.setItem("ginger:finds", JSON.stringify(next));
+      } catch {}
+    }
     if (kind === "meow") {
       cue();
       if (++hits.current % 3 === 0) kind = "play";
@@ -151,7 +174,9 @@ function Visit() {
                 : stop === 8
                   ? "Leave Your Mark"
                   : stop === 0
-                    ? "Sandesh Kumar"
+                    ? returning
+                      ? "Welcome back."
+                      : "Meet Ginger."
                     : stops[stop]}
         </div>
         {entries && here === stop && (
@@ -164,6 +189,24 @@ function Visit() {
               </article>
             ))}
           </details>
+        )}
+        {!stop && !hidden && (
+          <div className="finds">
+            <span role="status">
+              {finds.length === 3
+                ? "✦ Ginger’s friend"
+                : finds.length + " / 3 discoveries"}
+            </span>
+            {discoveries.map((k, i) => (
+              <button
+                key={k}
+                data-found={finds.includes(k)}
+                onClick={() => react(k)}
+              >
+                {["Yarn ball", "Cardboard box", "Food bowl"][i]}
+              </button>
+            ))}
+          </div>
         )}
         <div className="visitFoot">
           {!stop ? (

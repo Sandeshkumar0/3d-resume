@@ -84,3 +84,115 @@
 .visit .exhibit h2 {
   font-size: 20px;
 }
+.visit {
+  background: radial-gradient(ellipse at center, #554232, #221a16);
+}
+.visitTop {
+  justify-content: flex-end;
+  padding: 18px 3vw;
+  gap: 8px;
+  background: linear-gradient(#241910bf, transparent);
+}
+.visitTop:before {
+  content: "SK   /   THE HOUSE";
+  margin-right: auto;
+  align-self: center;
+  font:
+    12px "JetBrains Mono Variable",
+    monospace;
+  letter-spacing: 0.18em;
+}
+.visit :is(button, a, select) {
+  background: #231d18da;
+  border: 1px solid #fff2d738;
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+}
+.visit :is(button, a):hover {
+  color: #3e251b;
+  background: #ffdfa7;
+}
+.visit .visitFoot > :first-child {
+  background: #ffdea5;
+  color: #402415;
+}
+.visitFoot {
+  bottom: 2%;
+}
+.visitTitle {
+  top: 11%;
+  text-shadow: 0 2px 12px #29150d;
+  background: linear-gradient(transparent, #28160524, transparent);
+}
+.finds {
+  position: absolute;
+  left: 2.7%;
+  bottom: 4%;
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+.finds span {
+  padding: 6px 10px;
+  font:
+    12px "JetBrains Mono Variable",
+    monospace;
+  background: #2c201beb;
+  border-radius: 5px;
+}
+.finds button[data-found="true"]:before {
+  content: "✓ ";
+  color: #85cdb5;
+}
+@media (max-width: 890px) {
+  .visitTop:before {
+    display: none;
+  }
+  .visitTop {
+    justify-content: center;
+    padding: 7px;
+    gap: 4px;
+  }
+  .visit :is(button, a, select) {
+    font-size: 12px;
+    padding: 9px 11px;
+  }
+  .finds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    bottom: calc(2% + 55px);
+    left: 0;
+  }
+  .finds span {
+    align-self: center;
+  }
+  .visitTitle {
+    top: 16%;
+    font-size: 26px;
+  }
+}
+@media (max-width: 520px) {
+  .finds span {
+    position: absolute;
+    bottom: 107%;
+  }
+  .visitFoot {
+    gap: 4px;
+  }
+}
+@media (max-height: 480px) {
+  .visitTitle {
+    display: none;
+  }
+  .finds {
+    width: auto;
+    display: grid;
+    left: 5px;
+    bottom: 5px;
+  }
+  .finds span {
+    position: static;
+  }
+}

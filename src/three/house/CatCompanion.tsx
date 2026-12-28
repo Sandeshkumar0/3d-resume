@@ -49,7 +49,16 @@ export function CatCompanion({
       state.current;
     const b = rig.current;
     const t = clock.elapsedTime,
-      mode = stretch ? "stretch" : behavior(speed, idle, stop, reaction, age);
+      mode =
+        reaction === "feed" && age < 3.4
+          ? "feed"
+          : reaction === "box" && age < 3.4
+            ? "sit"
+            : reaction === "toy" && age < 2
+              ? "play"
+              : stretch
+                ? "stretch"
+                : behavior(speed, idle, stop, reaction, age);
     const sleep = mode === "sleep",
       sit = mode === "sit" || mode === "groom",
       moving = mode === "walk" || mode === "run",
@@ -75,23 +84,25 @@ export function CatCompanion({
     );
     b.body.position.y = damp(
       b.body.position.y,
-      0.29 + y + 0.005 * Math.sin(3 * t),
+      0.29 + (mode === "feed" ? -0.07 : y) + 0.005 * Math.sin(3 * t),
     );
     b.body.rotation.x = damp(
       b.body.rotation.x,
-      sit ? -0.54 : stretch ? 0.51 : 0,
+      mode === "feed" ? 0.48 : sit ? -0.54 : stretch ? 0.51 : 0,
     );
     b.head.rotation.x = damp(
       b.head.rotation.x,
-      sit
-        ? 0.35
-        : sleep
-          ? 0.48
-          : mode === "groom"
-            ? 0.78 + 0.21 * Math.sin(t * 9)
-            : happy
-              ? -0.55
-              : -0.23,
+      mode === "feed"
+        ? 0.57 + Math.sin(t * 11) * 0.08
+        : mode === "groom"
+          ? 0.78 + 0.21 * Math.sin(t * 9)
+          : sit
+            ? 0.35
+            : sleep
+              ? 0.48
+              : happy
+                ? -0.55
+                : -0.23,
     );
     b.head.rotation.y = damp(
       b.head.rotation.y,
@@ -109,7 +120,11 @@ export function CatCompanion({
     );
     b.jaw.rotation.x = damp(
       b.jaw.rotation.x,
-      mode === "meow" && age < 0.6 ? 0.48 : 0,
+      mode === "feed"
+        ? 0.12 + 0.1 * Math.sin(t * 11)
+        : mode === "meow" && age < 0.6
+          ? 0.48
+          : 0,
     );
     for (let i = 0; i < 2; i++) {
       const eye = b["eye" + i];
