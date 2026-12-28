@@ -6,6 +6,8 @@ Scope and stack | Passed | Audited e8658157, Next 16, R3F 9 and the 71s referenc
 Baseline | Passed | Production Chromium SwiftShader 1280×720, project view 189 draws, 26,781 triangles, 3.0 FPS. Seven room maps requested, seven point lights across the house, no shadow passes. Discrete camera waits for Ginger.
 Architecture | Passed | Built a continuous aisle with side bays and shared instances. Original milestone cards in place of unavailable certificate scans.
 Integration | Passed | Native scroll drives camera, original Ginger rig and active exhibit. Long jumps blend toward the aisle. Native dialogs preserve scroll and support Escape and Back.
-Verification | In progress | Initial production build passed all 17 Playwright checks. Recheck after framing corrections and capture graphics timings.
-GitHub / CI / preview | Pending | Push feature branch after validation. Production remains on main.
+Verification | Local checks passed | 12 unit tests, initial 17 Playwright flows, Prettier, ESLint, typecheck and rebuilt production bundle. Re-run browser suite in Actions. Guestbook writes isolated to test storage and a mocked browser POST.
+GitHub / CI / preview | In progress | Push feature branch, confirm checks and probe preview. Production remains on main.
 
+## Production profiling
+Windows Chromium, Iris Xe via ANGLE D3D11, 1280×720, 3.2-second stationary samples. Porch 227 → 95 draws, project 122 → 46. Both maintained 60 FPS. Median GPU queries 7.65 / 6.75 ms. Geometry increased from 31,447 / 22,115 to 48,881 / 28,109 triangles. Adaptive resolution was 1024 pixels wide on the porch and 1280 at project one. Resource transfer through project one fell from 1,691,547 to 1,036,403 bytes. These figures do not measure sustained phone performance or continuous travel.

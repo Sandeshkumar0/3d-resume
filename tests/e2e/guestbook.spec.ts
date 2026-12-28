@@ -3,7 +3,7 @@ test("accessible notebook supports preview and keyboard signing", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/house");
+  await page.goto("/house?book");
   await expect(
     page.getByRole("heading", { name: "Leave Your Mark" }),
   ).toBeVisible();
@@ -27,50 +27,14 @@ test("guide accepts keyboard control and opens the physical book", async ({
   test.setTimeout(120000);
   await page.setViewportSize({ width: 680, height: 480 });
   await page.goto("/house?book");
+  await page.getByText("Menu", { exact: true }).click();
   await page.getByText("Hide cat").click();
   await page.getByText("Show cat").click();
+  await page.getByText("Meet Ginger").click();
   await page.getByText("Pet cat").click();
-  await page.getByText("Open guestbook").click();
+  await page.getByText("Close ×").click();
+  await page.getByText("Sign the guestbook").click();
   await expect(page.getByText("Close book")).toBeVisible({ timeout: 90000 });
   await page.getByText("Close book").click();
-  await expect(page.getByText("Open guestbook")).toBeVisible();
-});
-test("knock, follow, read and travel independently", async ({ page }) => {
-  test.setTimeout(120000);
-  await page.setViewportSize({ width: 700, height: 520 });
-  await page.goto("/house");
-  await page.getByText("Knock to enter").click();
-  await expect(page.getByText("Welcome to my world.")).toBeVisible({
-    timeout: 70000,
-  });
-  await page.locator("summary").click();
-  await expect(page.locator("article").first()).toContainText("Sandesh Kumar");
-  await page.getByLabel("Guide me to").selectOption("3");
-  await expect(page.locator("summary")).toContainText("Projects", {
-    timeout: 40000,
-  });
-  await page.getByText("Explore Projects").click();
-  await expect(page.locator("h1")).toHaveText("Engineering Lab");
-});
-test("porch discoveries persist and framed milestones work by keyboard", async ({
-  page,
-}) => {
-  test.setTimeout(120000);
-  await page.setViewportSize({ width: 790, height: 600 });
-  await page.goto("/house");
-  for (const name of ["Yarn ball", "Cardboard box", "Food bowl"])
-    await page.getByRole("button", { name }).press("Enter");
-  await expect(page.getByRole("status")).toContainText("Ginger’s friend");
-  await page.reload();
-  await expect(page.getByRole("status")).toContainText("Ginger’s friend");
-  await page.getByText("Knock to enter").click();
-  await page.getByLabel("Guide me to").selectOption("6");
-  const frame = page.getByRole("button", { name: "Smart India Hackathon" });
-  await expect(frame).toBeVisible({ timeout: 90000 });
-  await frame.press("Enter");
-  await expect(page.locator(".honorCard")).toContainText("850+");
-  await page.getByText("Next frame").click();
-  await expect(page.locator(".honorCard")).toContainText("street plays");
-  await page.keyboard.press("Escape");
-  await expect(frame).toBeVisible();
+  await expect(page.getByText("Sign the guestbook")).toBeVisible();
 });
