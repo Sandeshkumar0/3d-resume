@@ -76,3 +76,14 @@ it("prioritizes walking over sleep and returns to the porch", () => {
   expect(goal(0)).toBe(goal(9));
   expect(goal(8)).toBeGreaterThan(-10.15);
 });
+it("lands in the box and returns to the aisle after each interaction", async () => {
+  const { porchPose, discoveries } =
+    await import("../../src/three/house/behavior");
+  for (const action of discoveries) {
+    expect(porchPose(action, 0).x).toBeCloseTo(0);
+    expect(porchPose(action, 3.5).x).toBeCloseTo(0);
+  }
+  expect(porchPose("box", 0.325).y).toBeGreaterThan(0.35);
+  expect(porchPose("box", 1).x).toBeCloseTo(-1.03);
+  expect(porchPose("feed", 1).x).toBeCloseTo(0.96);
+});
