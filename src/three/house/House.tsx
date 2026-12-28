@@ -155,7 +155,7 @@ function Scene(p: Props) {
     if (p.stop) s.knock += dt;
     const k = s.knock;
     door.current!.rotation.y =
-      -MathUtils.smoothstep(k, 0.7, 1.85) * 1.58 +
+      MathUtils.smoothstep(k, 0.7, 1.85) * 1.58 +
       (k < 0.55 ? 0.024 * Math.sin(k * 35) : 0);
     handle.current!.rotation.z =
       -0.6 * Math.sin(Math.PI * MathUtils.smoothstep(k, 0.24, 1.1));
