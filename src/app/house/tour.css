@@ -196,3 +196,63 @@
     position: static;
   }
 }
+.frameList {
+  position: absolute;
+  bottom: 17%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.honorCard {
+  position: absolute;
+  right: 5%;
+  top: 26%;
+  width: min(36vw, 390px);
+  max-height: 54vh;
+  overflow: auto;
+  padding: 25px;
+  background: linear-gradient(135deg, #202e29f5, #13201cf7);
+  border: 1px solid #dbb36f88;
+  box-shadow: 0 14px 44px #190e0755;
+  transform: perspective(1000px) rotateY(-6deg);
+  animation: mount 0.45s both;
+}
+.honorCard h2 {
+  font: italic 28px Georgia;
+  margin: 14px 0;
+}
+.honorCard p {
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+.honorCard button {
+  margin-right: 5px;
+}
+@keyframes mount {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-36deg) translateX(40px);
+  }
+}
+@media (max-width: 700px) {
+  .honorCard {
+    top: auto;
+    bottom: 16%;
+    width: 90%;
+    padding: 12px;
+    max-height: 33vh;
+  }
+  .honorCard p {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .honorCard h2 {
+    font-size: 20px;
+    margin: 6px 0;
+  }
+  .frameList {
+    bottom: 18%;
+  }
+}

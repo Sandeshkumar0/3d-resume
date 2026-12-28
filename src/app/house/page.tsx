@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { discoveries, rooms, stops } from "../../three/house/behavior";
-import { names, sections } from "../../data/resume";
+import { awards, names, sections } from "../../data/resume";
 import { request, type Note } from "../guestbook/ink";
 import "./tour.css";
 const House = dynamic(() => import("../../three/house/House"), {
@@ -29,6 +29,14 @@ function Visit() {
   const [finds, found] = useState<string[]>([]),
     [returning, welcome] = useState(false);
   const busy = useRef(0);
+  const [honor, choose] = useState(-1);
+  useEffect(() => {
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") choose(-1);
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, []);
   const audio = useRef<AudioContext | null>(null),
     hits = useRef(0);
   useEffect(() => {
@@ -91,12 +99,14 @@ function Visit() {
   }
   function visit(i: number) {
     if (!stop) cue(true);
+    choose(-1);
     move(i);
     unfold(false);
     write(false);
   }
   function read(n?: Note) {
     select(n);
+    choose(-1);
     move(8);
     unfold(true);
   }
@@ -131,6 +141,8 @@ function Visit() {
         {!wait && (
           <House
             {...{
+              honor,
+              choose,
               start,
               here,
               stop,
@@ -179,7 +191,30 @@ function Visit() {
                       : "Meet Ginger."
                     : stops[stop]}
         </div>
-        {entries && here === stop && (
+        {stop === 6 && here === 6 && (
+          <section className="honors" aria-label="Achievement frames">
+            {honor < 0 ? (
+              <div className="frameList">
+                {awards.map((a, i) => (
+                  <button key={a.title} onClick={() => choose(i)}>
+                    {a.title.split(" · ")[0]}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <article className="honorCard" aria-live="polite">
+                <small>Milestone 0{honor + 1} / 03</small>
+                <h2>{awards[honor].title}</h2>
+                <p>{awards[honor].body}</p>
+                <button onClick={() => choose((honor + 1) % awards.length)}>
+                  Next frame →
+                </button>
+                <button onClick={() => choose(-1)}>All frames</button>
+              </article>
+            )}
+          </section>
+        )}
+        {entries && stop !== 6 && here === stop && (
           <details key={stop} className="exhibit">
             <summary>{stops[stop]} · Read here</summary>
             {entries.map((entry) => (

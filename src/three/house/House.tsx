@@ -11,7 +11,10 @@ import { CatCompanion } from "./CatCompanion";
 import { goal, rooms, stops } from "./behavior";
 import { names } from "../../data/resume";
 import { type Note } from "../../app/guestbook/ink";
+import { Honors, spacing } from "./Honors";
 type Props = {
+  honor: number;
+  choose: (index: number) => void;
   stop: number;
   hidden: boolean;
   open: boolean;
@@ -130,6 +133,7 @@ function Gallery() {
         h={0.59}
       />
       {maps.map((m, i) => {
+        if (i === 5) return null;
         const side = i % 2 ? -1 : 1;
         return (
           <group
@@ -261,11 +265,32 @@ function Scene(p: Props) {
     const close = p.open && s.arrived === 8;
     s.book = close ? s.book + dt : 0;
     if (close && s.book >= 2.4 && s.book - dt < 2.4) p.finished();
-    const x = close ? -0.16 : !p.stop ? -0.12 * approach : 0;
-    const z = close
-      ? -10.08
-      : s.z + (portrait ? 4.85 : 3.35) + (1 - approach) * 6;
-    const y = close ? 2.14 : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
+    const wall = p.stop === 6 && Math.abs(gap) < 0.32;
+    const focus = wall && p.honor >= 0;
+    const center = goal(6) - (focus ? p.honor - 1 : 0) * spacing;
+    const x = wall
+      ? focus
+        ? portrait
+          ? 0.13
+          : -0.91
+        : portrait
+          ? 1.56
+          : 0.65
+      : close
+        ? -0.16
+        : !p.stop
+          ? -0.12 * approach
+          : 0;
+    const z = wall
+      ? center
+      : close
+        ? -10.08
+        : s.z + (portrait ? 4.85 : 3.35) + (1 - approach) * 6;
+    const y = wall
+      ? 1.52
+      : close
+        ? 2.14
+        : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
     camera.position.set(
       damp(camera.position.x, x),
       damp(camera.position.y, y),
@@ -273,9 +298,23 @@ function Scene(p: Props) {
     );
     s.target.lerp(
       s.aim.set(
-        x + s.jump * 1.53,
-        close ? 0.87 : p.stop ? 0.81 : 0.77,
-        close ? -10.75 : s.z - 1.03,
+        wall ? -2.86 : x + s.jump * 1.53,
+        wall
+          ? focus
+            ? portrait
+              ? 1.21
+              : 1.56
+            : 1.56
+          : close
+            ? 0.87
+            : p.stop
+              ? 0.81
+              : 0.77,
+        wall
+          ? center + (focus && !portrait ? 0.62 : 0)
+          : close
+            ? -10.75
+            : s.z - 1.03,
       ),
       1 - Math.exp(-dt * 6),
     );
@@ -284,6 +323,23 @@ function Scene(p: Props) {
   return (
     <>
       <Gallery />
+      <Honors
+        active={p.honor}
+        choose={(index) => {
+          if (p.stop === 6) p.choose(index);
+          else if (p.stop) p.visit(6);
+        }}
+      />
+      <group position={[2.94, 1.92, goal(2)]} rotation-y={-Math.PI / 2}>
+        <Print
+          at={[0, 0, 0]}
+          lines={["Stay curious.", "Every skill starts with a question."]}
+          bg="#e9d5ae"
+          ink="#563821"
+          w={1.53}
+          h={0.73}
+        />
+      </group>
       <Porch
         state={state}
         hidden={p.hidden}
