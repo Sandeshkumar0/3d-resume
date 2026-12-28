@@ -214,20 +214,10 @@ export function Desk({
           c="#573123"
         />
       ))}
-      <Print
-        lines={["The visitor wall"]}
-        w={1.6}
-        h={0.26}
-        at={[0, 2.84, -0.84]}
-      />
       {notes.slice(0, 6).map((n, i) => (
         <group
           key={n.id}
-          position={[
-            ((i % 3) - 1) * 0.83,
-            2.38 - Math.floor(i / 3) * 0.64,
-            -0.82,
-          ]}
+          position={[[0, -0.84, 0.84, -1.68, 1.68, 2.52][i], 1.74, -0.82]}
           rotation-z={0.07 * ((i % 3) - 1)}
           onClick={(e) => {
             e.stopPropagation();

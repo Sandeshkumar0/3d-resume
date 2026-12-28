@@ -152,7 +152,7 @@ export const ProjectExhibit = memo(function ProjectExhibit({
   i: number;
   active: boolean;
   selected: boolean;
-  show: () => void;
+  show: (i: number) => void;
 }) {
   const p = projects[i - 3],
     e = exhibits[p.title] ?? {
@@ -160,6 +160,10 @@ export const ProjectExhibit = memo(function ProjectExhibit({
       color: gold,
       summary: p.title,
     };
+  const split =
+    p.title.length > 20
+      ? p.title.indexOf(" ", Math.floor(p.title.length / 2) - 4)
+      : -1;
   const k = e.kind,
     c = e.color;
   const model = useRef<Group>(null),
@@ -187,15 +191,19 @@ export const ProjectExhibit = memo(function ProjectExhibit({
       rotation-y={Math.PI / 2}
       onClick={(ev) => {
         ev.stopPropagation();
-        show();
+        show(i);
       }}
     >
       <Joinery build={(b) => display(b, k, c)} />
       <Print
-        at={[0, 0.46, 1.398]}
-        w={2.43}
+        at={[0.26, 0.48, 1.398]}
+        w={1.94}
         h={0.4}
-        lines={[p.title]}
+        lines={
+          split > 0
+            ? [p.title.slice(0, split), p.title.slice(split + 1)]
+            : [p.title]
+        }
         bg={gold}
         ink="#291c12"
       />

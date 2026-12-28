@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Sparkles } from "@react-three/drei";
-import { Suspense, useRef, useMemo, RefObject, useCallback } from "react";
+import { Suspense, useRef, useMemo, RefObject } from "react";
 import {
   Group,
   MathUtils as M,
@@ -89,8 +89,7 @@ function Scene(p: Props) {
     first: true,
     offset: 0,
   });
-  const { show, stop } = p;
-  const onRead = useCallback(() => show(stop), [show, stop]);
+
   useFrame(({ camera, size, setDpr, viewport }, delta) => {
     const s = state.current,
       dt = Math.min(0.1, delta),
@@ -231,14 +230,14 @@ function Scene(p: Props) {
                 <Bay
                   i={i}
                   active={p.stop === i}
-                  onRead={i < 3 || i === last || i === last + 2 ? onRead : noop}
+                  onRead={i < 3 || i === last || i === last + 2 ? p.show : noop}
                 />
                 {i >= 3 && i < last && (
                   <ProjectExhibit
                     i={i}
                     active={i === p.stop}
                     selected={i === p.focus}
-                    show={() => p.show(i)}
+                    show={p.show}
                   />
                 )}
                 {i === last + 1 && (

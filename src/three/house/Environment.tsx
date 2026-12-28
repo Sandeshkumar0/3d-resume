@@ -454,7 +454,7 @@ export const Bay = memo(function Bay({
 }: {
   i: number;
   active: boolean;
-  onRead: () => void;
+  onRead: (i: number) => void;
 }) {
   const curtains = useRef<Group>(null);
   useFrame(({ clock }) => {
@@ -491,7 +491,7 @@ export const Bay = memo(function Bay({
         onClick={(e) => {
           if (active) {
             e.stopPropagation();
-            onRead();
+            onRead(i);
           }
         }}
       >
