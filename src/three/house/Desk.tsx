@@ -148,7 +148,7 @@ export function Desk({
 }) {
   const portrait = useTexture("/portraits/professional.webp");
   return (
-    <group position={[0, 0, -10.75]}>
+    <group position={[0, 0, 0]}>
       <Block at={[0, 0.75, 0]} d={[2.8, 0.11, 1.18]} c="#81442b" />
       {[-1, 1].flatMap((s) =>
         [-1, 1].map((t) => (

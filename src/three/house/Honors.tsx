@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { Group, MathUtils } from "three";
 import { Block, Print } from "./Desk";
 import { awards } from "../../data/resume";
-import { goal } from "./behavior";
 
 export const spacing = 1.16;
 function Frame({
@@ -132,7 +131,7 @@ export function Honors({
     g.position.y = 1.53 * (1 - factor);
   });
   return (
-    <group ref={group} position={[-2.87, 0, goal(6)]} rotation-y={Math.PI / 2}>
+    <group ref={group} position={[0, 0, 0.19]}>
       <Block at={[0, 1.7, -0.05]} d={[3.94, 3.4, 0.03]} c="#394541" />
       <Print
         at={[0, 2.86, 0.01]}

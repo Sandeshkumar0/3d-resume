@@ -18,6 +18,9 @@ export function CatCompanion({
     age: number;
     distance: number;
     stretch: boolean;
+    pointing: boolean;
+    facing: number;
+    paused: boolean;
   }>;
   react: (action: string) => void;
 }) {
@@ -47,7 +50,9 @@ export function CatCompanion({
   useFrame(({ clock }, delta) => {
     const { speed, idle, stop, reaction, age, distance, stretch } =
       state.current;
+    if (state.current.paused) return;
     const b = rig.current;
+    const point = state.current.pointing && age > 1.6 && Math.abs(speed) < 0.03;
     const t = clock.elapsedTime,
       mode =
         reaction === "feed" && age < 3.4
@@ -80,7 +85,7 @@ export function CatCompanion({
               : 0;
     pivot.current!.rotation.y = damp(
       pivot.current!.rotation.y,
-      moving ? (speed < 0 ? Math.PI : 0) : mode === "watch" ? 0.76 : 0,
+      state.current.facing,
     );
     b.body.position.y = damp(
       b.body.position.y,
@@ -106,17 +111,29 @@ export function CatCompanion({
     );
     b.head.rotation.y = damp(
       b.head.rotation.y,
-      mode === "look"
-        ? 0.06
-        : mode === "watch"
-          ? -0.63
-          : moving && stop === 1 && distance < 2.8
-            ? 1.25
-            : 0.27 * Math.sin(1.6 * t),
+      point
+        ? t % 7 < 1.4
+          ? 1.1
+          : -0.47
+        : mode === "look"
+          ? 0.06
+          : mode === "watch"
+            ? -0.63
+            : moving && stop === 1 && distance < 2.8
+              ? 1.25
+              : 0.27 * Math.sin(1.6 * t),
     );
     b.head.rotation.z = damp(
       b.head.rotation.z,
-      happy ? 0.29 : mode === "look" ? -0.21 : 0,
+      happy
+        ? 0.29
+        : point
+          ? t % 7 < 1.4
+            ? 1.1
+            : -0.47
+          : mode === "look"
+            ? -0.21
+            : 0,
     );
     b.jaw.rotation.x = damp(
       b.jaw.rotation.x,
@@ -153,7 +170,7 @@ export function CatCompanion({
               ? -0.98
               : stretch && !rear
                 ? -1.05
-                : play && i === 1
+                : (play || (point && idle % 7 < 2.4)) && i === 1
                   ? -1.2
                   : 0,
       );
@@ -181,7 +198,7 @@ export function CatCompanion({
       }}
       onClick={(e) => {
         e.stopPropagation();
-        react("meow");
+        react("menu");
       }}
     >
       <primitive object={cat} />

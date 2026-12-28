@@ -38,7 +38,7 @@ export function behavior(
   if (idle > 42) return "sleep";
   if (idle > 22) return "groom";
   if (idle > 12) return "sit";
-  return activities[stop];
+  return stop === 3 || stop === 4 || stop === 5 ? "sit" : activities[stop];
 }
 
 export const discoveries = ["toy", "box", "feed"];
