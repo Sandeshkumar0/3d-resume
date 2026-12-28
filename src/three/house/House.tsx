@@ -1,3 +1,5 @@
+import { Porch } from "./Porch";
+import { porchPose } from "./behavior";
 import { shadow } from "./materials";
 import { useRouter } from "next/navigation";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -9,7 +11,10 @@ import { CatCompanion } from "./CatCompanion";
 import { goal, rooms, stops } from "./behavior";
 import { names } from "../../data/resume";
 import { type Note } from "../../app/guestbook/ink";
+import { Honors, spacing } from "./Honors";
 type Props = {
+  honor: number;
+  choose: (index: number) => void;
   stop: number;
   hidden: boolean;
   open: boolean;
@@ -128,11 +133,12 @@ function Gallery() {
         h={0.59}
       />
       {maps.map((m, i) => {
+        if (i === 5) return null;
         const side = i % 2 ? -1 : 1;
         return (
           <group
             key={i}
-            position={[side * 2.48, 0, goal(i + 1) - 0.96]}
+            position={[side * 2.48, 0, goal(i + 1) - (i === 3 ? 0.03 : 0.96)]}
             rotation-y={-side * 0.96}
             onClick={() =>
               router.push("/#" + names[rooms[i + 1]].replaceAll(" ", "-"))
@@ -201,7 +207,13 @@ function Scene(p: Props) {
       s.idle = 0;
       s.arrived = -1;
     }
-    if (p.stop) s.knock += dt;
+    if (p.stop) {
+      if (!s.knock && (s.reaction === "box" || s.reaction === "feed"))
+        s.age = Math.max(s.age, 2.75);
+      s.knock += dt;
+    }
+    const pose = porchPose(s.reaction, s.age);
+
     const k = s.knock;
     door.current!.rotation.y =
       MathUtils.smoothstep(k, 0.7, 1.85) * 1.58 +
@@ -209,7 +221,7 @@ function Scene(p: Props) {
     handle.current!.rotation.z =
       -0.6 * Math.sin(Math.PI * MathUtils.smoothstep(k, 0.24, 1.1));
     s.stretch = k > 0.68 && k < 1.67;
-    if (k > 0 && k < 0.68) {
+    if (k > 0.65 && k < 0.68) {
       s.reaction = "stand";
       s.age = 0;
     }
@@ -238,9 +250,11 @@ function Scene(p: Props) {
       p.arrive(p.stop);
     }
     guide.current!.position.set(
-      s.jump * (s.perch === 1 ? 1.68 : 1.43) -
+      pose.x +
+        s.jump * (s.perch === 1 ? 1.68 : 1.43) -
         0.55 * MathUtils.smoothstep(-s.z, 8, 9.8),
-      0.01 +
+      pose.y +
+        0.019 +
         s.jump * (s.perch === 1 ? 0.525 : 0.73) +
         Math.sin(Math.PI * s.jump) * 0.69,
       s.z,
@@ -251,11 +265,48 @@ function Scene(p: Props) {
     const close = p.open && s.arrived === 8;
     s.book = close ? s.book + dt : 0;
     if (close && s.book >= 2.4 && s.book - dt < 2.4) p.finished();
-    const x = close ? -0.16 : !p.stop ? -0.56 * approach : 0;
-    const z = close
-      ? -10.08
-      : s.z + (portrait ? 3.65 : 2.94) + (1 - approach) * 6;
-    const y = close ? 2.14 : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
+    const wall = p.stop === 6 && Math.abs(gap) < 0.32;
+    const focus = wall && p.honor >= 0;
+    const center =
+      goal(6) -
+      (focus ? p.honor - 1 : 0) * spacing -
+      (focus && !portrait
+        ? Math.min(0.81, (0.43 * size.width) / size.height)
+        : 0);
+    const x = wall
+      ? focus
+        ? portrait
+          ? 0.13
+          : -0.54
+        : portrait
+          ? 1.56
+          : 0.65
+      : close
+        ? -0.16
+        : !p.stop
+          ? -0.12 * approach
+          : 0;
+    const desk = p.stop === 8 && p.here === 8 && !close;
+    const z = desk
+      ? portrait
+        ? -5.7
+        : -7.8
+      : wall
+        ? center
+        : close
+          ? -10.08
+          : s.z +
+            (portrait
+              ? Math.max(4.85, (2.56 * size.height) / size.width)
+              : 3.35) +
+            (1 - approach) * 6;
+    const y = desk
+      ? 1.91
+      : wall
+        ? 1.52
+        : close
+          ? 2.14
+          : 1.36 + 0.49 * s.jump + (1 - approach) * 2.1;
     camera.position.set(
       damp(camera.position.x, x),
       damp(camera.position.y, y),
@@ -263,9 +314,21 @@ function Scene(p: Props) {
     );
     s.target.lerp(
       s.aim.set(
-        x + s.jump * 1.53,
-        close ? 0.87 : p.stop ? 0.81 : 0.89,
-        close ? -10.75 : s.z - 1.03,
+        wall ? -2.86 : x + s.jump * 1.53,
+        desk
+          ? 1.37
+          : wall
+            ? focus
+              ? portrait
+                ? 1.21
+                : 1.56
+              : 1.56
+            : close
+              ? 0.87
+              : p.stop
+                ? 0.81
+                : 0.77,
+        wall ? center : close ? -10.75 : s.z - 1.03,
       ),
       1 - Math.exp(-dt * 6),
     );
@@ -274,6 +337,30 @@ function Scene(p: Props) {
   return (
     <>
       <Gallery />
+      <Honors
+        active={p.honor}
+        choose={(index) => {
+          if (p.stop === 6) p.choose(index);
+          else if (p.stop) p.visit(6);
+        }}
+      />
+      <group position={[2.94, 1.92, goal(2)]} rotation-y={-Math.PI / 2}>
+        <Print
+          at={[0, 0, 0]}
+          lines={["Stay curious.", "Every skill starts with a question."]}
+          bg="#e9d5ae"
+          ink="#563821"
+          w={1.53}
+          h={0.73}
+        />
+      </group>
+      <Porch
+        state={state}
+        hidden={p.hidden}
+        react={(kind) => {
+          if (!p.stop) p.react(kind);
+        }}
+      />
       <group
         ref={door}
         position={[-0.9, 0, 2]}
@@ -307,7 +394,12 @@ function Scene(p: Props) {
           </mesh>
         )}
       </group>
-      <Desk notes={p.notes} open={p.open && p.here === 8} read={p.read} />
+      <Desk
+        nearby={p.here === 8 && !p.open}
+        notes={p.notes}
+        open={p.open && p.here === 8}
+        read={p.read}
+      />
     </>
   );
 }

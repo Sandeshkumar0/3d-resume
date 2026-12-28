@@ -104,7 +104,7 @@ Open `/house?book` for the desk or `/guestbook` for the keyboard and text view. 
 ### Set up storage and moderation
 
 1. Use Node 24. For local development SQLite creates `private/book.sqlite` on first request. Set `BOOK_PATH` to move it to a writable persistent volume. Keep the SQLite file, WAL and backups outside public assets.
-2. On Vercel set the server-only `BOOK_DATABASE_URL` to a dedicated PostgreSQL database URL with verified TLS. Use a pooled endpoint for serverless deployments. Initial setup creates the guestbook and limits tables and the publication index. The database account needs permission to create them. Use separate databases for previews and production. Local data does not migrate automatically.
+2. On Vercel connect a dedicated Neon database to this project. The guestbook reads the integration’s pooled `DATABASE_URL` for Neon hosts and requires certificate verification. An explicit server-only `BOOK_DATABASE_URL` takes precedence. Use a pooled endpoint for serverless deployments. Initial setup creates the guestbook and limits tables and the publication index. The database account needs permission to create them. Use separate databases for previews and production. Local data does not migrate automatically.
 3. Generate a random administrator key with `openssl rand -hex 32`. Keep it in a password manager and set `BOOK_ADMIN` in the server environment. Do not use a public environment variable. Missing or short keys disable admin access. Restart or redeploy after changing settings.
 4. Access `/admin/guestbook` over HTTPS. Enter the key and choose **Load entries**. Approve, reject, feature, delete or export approved signatures. Lock the dashboard after use. Rotate the server key if disclosed.
 5. Enable `BOOK_TRUST_PROXY=1` only behind a proxy that overwrites X-Real-IP and prevents direct access to the origin. This allows five submissions per ten minutes per hashed address. The fallback shares 30 requests per ten minutes across all visitors. Add edge request limits before public launch. The local spam rules and language flags are basic moderation aids.
@@ -114,3 +114,13 @@ Open `/house?book` for the desk or `/guestbook` for the keyboard and text view. 
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Install Chromium through Playwright or provide CHROMIUM_PATH. Unit tests use isolated in-memory SQLite. The browser preview test mocks the signing response to avoid publishing test data.
 
 The original Blender rig is approximately 667 KiB. Rebuild from the repository root with `blender -b -P scripts/ginger.py`. Runtime bone poses blend using damping and distance-based leg motion. The model is stylized and has no baked motion clips. The guided canvas caps DPR at 1.35 and reuses three 256-square maps for wood, fur and the contact shadow. Hardware frame rates and physical mobile devices remain unmeasured.
+
+### Discoveries and frame inspection
+
+At the porch, select the yarn, cardboard box or bowl. All three discoveries unlock Ginger’s friend. The welcome flag and object names stay in this browser’s local storage and remain separate from guestbook records. Blocking storage still allows play within the current visit.
+
+Choose Achievements to face the three framed résumé milestones. Select a physical frame or its matching keyboard control, use Next frame to move between milestones, and use Escape or All frames to return. The emblems are original typographic designs. They do not represent scans of award certificates.
+
+The guestbook wall presents up to six approved cards with optional mascot illustrations. Read the visitor wall provides an equivalent list of controls. A confirmed signature animates in ink, with an optional pen sound in the 3D tour. Reduced motion keeps the written signature visible immediately.
+
+Vercel serves the portfolio independently of signing. Vercel requests never bootstrap the PostgreSQL schema. After provisioning the tables separately, set BOOK_ENABLED=1 and configure BOOK_ADMIN to enable signing.

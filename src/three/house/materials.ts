@@ -14,9 +14,9 @@ function grain(kind: "fur" | "wood" | "shadow") {
       const fiber = Math.sin(x * 1.9 + Math.sin(y * 0.14 + x * 0.02));
       const value =
         kind === "wood"
-          ? 198 +
-            25 * Math.sin(wave * 0.91) +
-            16 * Math.sin(wave * 3) +
+          ? 221 +
+            11 * Math.sin(wave * 0.91) +
+            6 * Math.sin(wave * 3) +
             15 * noise
           : kind === "fur"
             ? 204 + 26 * fiber + 24 * noise

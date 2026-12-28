@@ -40,3 +40,14 @@ export function behavior(
   if (idle > 12) return "sit";
   return activities[stop];
 }
+
+export const discoveries = ["toy", "box", "feed"];
+export function porchPose(kind: string, age: number) {
+  const t = Math.min(1, age / 0.65, Math.max(0, (3.4 - age) / 0.65));
+  const progress = t * t * (3 - 2 * t);
+  if (kind === "box")
+    return { x: -1.03 * progress, y: 0.57 * Math.sin(progress * Math.PI) };
+  if (kind === "feed")
+    return { x: 0.96 * progress, y: 0.08 * Math.sin(progress * Math.PI) };
+  return { x: 0, y: 0 };
+}

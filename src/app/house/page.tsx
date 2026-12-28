@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { rooms, stops } from "../../three/house/behavior";
-import { names, sections } from "../../data/resume";
+import { discoveries, rooms, stops } from "../../three/house/behavior";
+import { awards, names, sections } from "../../data/resume";
 import { request, type Note } from "../guestbook/ink";
 import "./tour.css";
 const House = dynamic(() => import("../../three/house/House"), {
@@ -26,6 +26,16 @@ function Visit() {
     [sound, enable] = useState(false),
     [action, change] = useState({ kind: "sit" }),
     [wait, ready] = useState(true);
+  const [finds, found] = useState<string[]>([]),
+    [returning, welcome] = useState(false);
+  const [honor, choose] = useState(-1);
+  useEffect(() => {
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") choose(-1);
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, []);
   const audio = useRef<AudioContext | null>(null),
     hits = useRef(0);
   useEffect(() => {
@@ -33,15 +43,26 @@ function Visit() {
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !document.createElement("canvas").getContext("webgl2")
     ) {
-      location.replace("/guestbook");
+      location.replace(q.has("exit") ? "/#Entrance" : "/guestbook");
       return;
     }
-    const frame = requestAnimationFrame(() => ready(false));
+    const frame = requestAnimationFrame(() => {
+      ready(false);
+      try {
+        welcome(localStorage.getItem("ginger:seen") === "1");
+        localStorage.setItem("ginger:seen", "1");
+        const saved = JSON.parse(localStorage.getItem("ginger:finds") || "[]");
+        if (Array.isArray(saved))
+          found(discoveries.filter((k) => saved.includes(k)));
+      } catch {
+        /* Tour also works with storage blocked. */
+      }
+    });
     request("/api/guestbook")
       .then((data) => set(data.items))
       .catch(() => set([]));
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [q]);
   function cue(knock = false) {
     const a = audio.current;
     if (!sound || !a) return;
@@ -60,6 +81,13 @@ function Visit() {
     o.stop(t + 0.53);
   }
   function react(kind: string) {
+    if (discoveries.includes(kind) && !finds.includes(kind)) {
+      const next = [...finds, kind];
+      found(next);
+      try {
+        localStorage.setItem("ginger:finds", JSON.stringify(next));
+      } catch {}
+    }
     if (kind === "meow") {
       cue();
       if (++hits.current % 3 === 0) kind = "play";
@@ -68,12 +96,14 @@ function Visit() {
   }
   function visit(i: number) {
     if (!stop) cue(true);
+    choose(-1);
     move(i);
     unfold(false);
     write(false);
   }
   function read(n?: Note) {
     select(n);
+    choose(-1);
     move(8);
     unfold(true);
   }
@@ -96,6 +126,25 @@ function Visit() {
       {writing && (
         <div className="openBook">
           <Notebook
+            sound={() => {
+              const a = audio.current;
+              if (!a || !sound) return;
+              const buffer = a.createBuffer(1, a.sampleRate, a.sampleRate);
+              const samples = buffer.getChannelData(0);
+              for (let i = 0; i < samples.length; i++)
+                samples[i] =
+                  Math.sin(i * i * 0.51) *
+                  0.5 *
+                  0.037 *
+                  Math.sin((i * 24) / a.sampleRate) ** 4;
+              const source = a.createBufferSource(),
+                filter = a.createBiquadFilter();
+              filter.type = "bandpass";
+              filter.frequency.value = 3400;
+              source.buffer = buffer;
+              source.connect(filter).connect(a.destination);
+              source.start();
+            }}
             selected={note}
             close={() => {
               unfold(false);
@@ -108,6 +157,8 @@ function Visit() {
         {!wait && (
           <House
             {...{
+              honor,
+              choose,
               start,
               here,
               stop,
@@ -141,7 +192,10 @@ function Visit() {
             Sound {sound ? "on" : "off"}
           </button>
         </div>
-        <div className="visitTitle" aria-live="polite">
+        <div
+          className={stop === 6 && honor >= 0 ? "sr-only" : "visitTitle"}
+          aria-live="polite"
+        >
           {here !== stop
             ? "Following the path…"
             : stop === 9
@@ -151,10 +205,35 @@ function Visit() {
                 : stop === 8
                   ? "Leave Your Mark"
                   : stop === 0
-                    ? "Sandesh Kumar"
+                    ? returning
+                      ? "Welcome back."
+                      : "Meet Ginger."
                     : stops[stop]}
         </div>
-        {entries && here === stop && (
+        {stop === 6 && here === 6 && (
+          <section className="honors" aria-label="Achievement frames">
+            {honor < 0 ? (
+              <div className="frameList">
+                {awards.map((a, i) => (
+                  <button key={a.title} onClick={() => choose(i)}>
+                    {a.title.split(" · ")[0]}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <article className="honorCard" aria-live="polite">
+                <small>Milestone 0{honor + 1} / 03</small>
+                <h2>{awards[honor].title}</h2>
+                <p>{awards[honor].body}</p>
+                <button onClick={() => choose((honor + 1) % awards.length)}>
+                  Next frame →
+                </button>
+                <button onClick={() => choose(-1)}>All frames</button>
+              </article>
+            )}
+          </section>
+        )}
+        {entries && stop !== 6 && here === stop && (
           <details key={stop} className="exhibit">
             <summary>{stops[stop]} · Read here</summary>
             {entries.map((entry) => (
@@ -162,6 +241,34 @@ function Visit() {
                 <h2>{entry.title}</h2>
                 <p>{entry.body}</p>
               </article>
+            ))}
+          </details>
+        )}
+        {!stop && !hidden && (
+          <div className="finds">
+            <span role="status">
+              {finds.length === 3
+                ? "✦ Ginger’s friend"
+                : finds.length + " / 3 discoveries"}
+            </span>
+            {discoveries.map((k, i) => (
+              <button
+                key={k}
+                data-found={finds.includes(k)}
+                onClick={() => react(k)}
+              >
+                {["Yarn ball", "Cardboard box", "Food bowl"][i]}
+              </button>
+            ))}
+          </div>
+        )}
+        {here === 8 && stop === 8 && !open && notes.length > 0 && (
+          <details className="exhibit">
+            <summary>Read the visitor wall</summary>
+            {notes.slice(0, 6).map((n) => (
+              <button key={n.id} onClick={() => read(n)}>
+                {n.visitor_name} · {n.message.slice(0, 22)}
+              </button>
             ))}
           </details>
         )}

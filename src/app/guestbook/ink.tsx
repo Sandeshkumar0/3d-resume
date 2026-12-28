@@ -98,11 +98,39 @@ export function Mascot({ id }: { id: number }) {
     </svg>
   );
 }
-export function Signature({ note: n }: { note: Note }) {
+export function Signature({
+  note: n,
+  writing,
+}: {
+  note: Note;
+  writing?: boolean;
+}) {
   return (
     <article style={{ color: colors[n.ink_color] }}>
       <Mascot id={n.avatar_id} />
-      <div className="hand">{n.message}</div>
+      <div className="hand">
+        {writing ? (
+          <>
+            <span className="sr-only">{n.message}</span>
+            <span aria-hidden="true">
+              {Array.from(n.message).map((c, i) => (
+                <span
+                  key={i}
+                  className="letter"
+                  style={{
+                    animationDelay:
+                      i * Math.min(38, 2300 / n.message.length) + "ms",
+                  }}
+                >
+                  {c}
+                </span>
+              ))}
+            </span>
+          </>
+        ) : (
+          n.message
+        )}
+      </div>
       <strong>— {n.visitor_name}</strong>
       <div>{[n.professional_role, n.country].filter(Boolean).join(" · ")}</div>
       <time>{n.created_at.slice(0, 10)}</time>

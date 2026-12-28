@@ -52,3 +52,25 @@ test("knock, follow, read and travel independently", async ({ page }) => {
   await page.getByText("Explore Projects").click();
   await expect(page.locator("h1")).toHaveText("Engineering Lab");
 });
+test("porch discoveries persist and framed milestones work by keyboard", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 790, height: 600 });
+  await page.goto("/house");
+  for (const name of ["Yarn ball", "Cardboard box", "Food bowl"])
+    await page.getByRole("button", { name }).press("Enter");
+  await expect(page.getByRole("status")).toContainText("Ginger’s friend");
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("Ginger’s friend");
+  await page.getByText("Knock to enter").click();
+  await page.getByLabel("Guide me to").selectOption("6");
+  const frame = page.getByRole("button", { name: "Smart India Hackathon" });
+  await expect(frame).toBeVisible({ timeout: 90000 });
+  await frame.press("Enter");
+  await expect(page.locator(".honorCard")).toContainText("850+");
+  await page.getByText("Next frame").click();
+  await expect(page.locator(".honorCard")).toContainText("street plays");
+  await page.keyboard.press("Escape");
+  await expect(frame).toBeVisible();
+});
