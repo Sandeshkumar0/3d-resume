@@ -1,3 +1,4 @@
+import { storageUrl } from "./storage";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
@@ -21,7 +22,7 @@ let pool: ReturnType<typeof postgres> | undefined;
 let setup: Promise<unknown> | undefined;
 // Only SQL literals from this module enter this adapter. Bind all data separately.
 function db() {
-  const url = process.env.BOOK_DATABASE_URL;
+  const url = storageUrl(process.env);
   if (!url) return (sqlite ??= local());
   const sql = (pool ??= postgres(url, {
     max: 2,
