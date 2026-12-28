@@ -56,3 +56,12 @@
     bottom: 0;
   }
 }
+.openBook {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  z-index: 3;
+}
+.openBook .folio {
+  background: #1b0d0488;
+}

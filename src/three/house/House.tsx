@@ -1,6 +1,7 @@
+import { useRouter } from "next/navigation";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Sky, useTexture } from "@react-three/drei";
-import { useRef, useState, Suspense } from "react";
+import { useRef, Suspense } from "react";
 import { Group, MathUtils, Vector3 } from "three";
 import { Block, Desk, Print } from "./Desk";
 import { CatCompanion } from "./CatCompanion";
@@ -19,8 +20,10 @@ type Props = {
   arrive: (i: number) => void;
   finished: () => void;
   start: number;
+  here: number;
 };
 function Gallery() {
+  const router = useRouter();
   const maps = useTexture(
     rooms.slice(1).map((id) => "/images/" + id + ".webp"),
   );
@@ -90,7 +93,7 @@ function Gallery() {
             position={[side * 2.48, 0, goal(i + 1) - 0.96]}
             rotation-y={-side * 0.96}
             onClick={() =>
-              location.assign("/#" + names[rooms[i + 1]].replaceAll(" ", "-"))
+              router.push("/#" + names[rooms[i + 1]].replaceAll(" ", "-"))
             }
           >
             <Block at={[0, 1.74, 0]} d={[1.51, 1.06, 0.09]} c="#523021" />
@@ -119,7 +122,7 @@ function Scene(p: Props) {
   const door = useRef<Group>(null),
     handle = useRef<Group>(null),
     guide = useRef<Group>(null);
-  const [s] = useState(() => ({
+  const state = useRef({
     z: goal(p.start),
     time: 0,
     knock: p.start ? 5 : 0,
@@ -134,8 +137,9 @@ function Scene(p: Props) {
     arrived: -1,
     book: 0,
     target: new Vector3(0, 1, 2),
-  }));
+  });
   useFrame(({ camera, size }, delta) => {
+    const s = state.current;
     const dt = Math.min(delta, 0.08),
       damp = (a: number, b: number, k = 5) => MathUtils.damp(a, b, k, dt);
     s.time += dt;
@@ -192,7 +196,7 @@ function Scene(p: Props) {
     const x = close ? -0.16 : !p.stop ? -0.56 * approach : 0;
     const z = close
       ? -10.08
-      : s.z + (portrait ? 3.45 : 2.51) + (1 - approach) * 6;
+      : s.z + (portrait ? 3.65 : 2.94) + (1 - approach) * 6;
     const y = close ? 2.14 : 1.36 + (1 - approach) * 2.1;
     camera.position.set(
       damp(camera.position.x, x),
@@ -202,7 +206,7 @@ function Scene(p: Props) {
     s.target.lerp(
       new Vector3(
         x,
-        close ? 0.87 : p.stop ? 0.86 : 1.23,
+        close ? 0.87 : p.stop ? 0.81 : 0.89,
         close ? -10.75 : s.z - 1.03,
       ),
       1 - Math.exp(-dt * 6),
@@ -235,7 +239,7 @@ function Scene(p: Props) {
       <group ref={guide}>
         {!p.hidden && (
           <Suspense fallback={null}>
-            <CatCompanion state={s} react={p.react} />
+            <CatCompanion state={state} react={p.react} />
           </Suspense>
         )}
         {!p.hidden && (
@@ -248,7 +252,7 @@ function Scene(p: Props) {
           />
         )}
       </group>
-      <Desk notes={p.notes} open={p.open && s.arrived === 8} read={p.read} />
+      <Desk notes={p.notes} open={p.open && p.here === 8} read={p.read} />
     </>
   );
 }

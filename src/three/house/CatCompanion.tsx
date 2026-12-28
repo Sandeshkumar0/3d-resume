@@ -8,7 +8,7 @@ export function CatCompanion({
   state,
   react,
 }: {
-  state: {
+  state: React.RefObject<{
     speed: number;
     idle: number;
     stop: number;
@@ -16,11 +16,11 @@ export function CatCompanion({
     age: number;
     distance: number;
     stretch: boolean;
-  };
+  }>;
   react: (action: string) => void;
 }) {
   const { scene } = useGLTF("/models/ginger.glb");
-  const { cat, b } = useMemo(() => {
+  const { cat, b: bones } = useMemo(() => {
     const cat = clone(scene),
       b: Record<string, Group> = {};
     cat.traverse((o) => {
@@ -30,9 +30,12 @@ export function CatCompanion({
     });
     return { cat, b };
   }, [scene]);
+  const rig = useRef(bones);
   const pivot = useRef<Group>(null);
   useFrame(({ clock }, delta) => {
-    const { speed, idle, stop, reaction, age, distance, stretch } = state;
+    const { speed, idle, stop, reaction, age, distance, stretch } =
+      state.current;
+    const b = rig.current;
     const t = clock.elapsedTime,
       mode = stretch ? "stretch" : behavior(speed, idle, stop, reaction, age);
     const sleep = mode === "sleep",

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -76,107 +77,111 @@ function Visit() {
     move(8);
     unfold(true);
   }
-  if (writing)
-    return (
-      <Notebook
-        selected={note}
-        close={() => {
-          unfold(false);
-          write(false);
-        }}
-      />
-    );
   const room = rooms[stop];
   return (
-    <div className="visit">
-      {!wait && (
-        <House
-          {...{
-            start,
-            stop,
-            hidden,
-            notes,
-            action,
-            react,
-            visit,
-            read,
-            arrive,
-            open,
-          }}
-          finished={() => write(true)}
-        />
+    <>
+      {writing && (
+        <div className="openBook">
+          <Notebook
+            selected={note}
+            close={() => {
+              unfold(false);
+              write(false);
+            }}
+          />
+        </div>
       )}
-      <div className="visitTop">
-        <a href="/#Ground-Floor">Explore independently</a>
-        <a href="/resume">Résumé</a>
-        <a href="/guestbook">Text guestbook</a>
-        <button onClick={() => hide(!hidden)}>
-          {hidden ? "Show cat" : "Hide cat"}
-        </button>
-        <button
-          aria-pressed={sound}
-          onClick={() => {
-            if (!audio.current) audio.current = new AudioContext();
-            audio.current.resume();
-            enable(!sound);
-          }}
-        >
-          Sound {sound ? "on" : "off"}
-        </button>
-      </div>
-      <div className="visitTitle" aria-live="polite">
-        {here !== stop
-          ? "Following the path…"
-          : stop === 9
-            ? "Thanks for being a small part of my journey."
-            : stop === 1
-              ? "Welcome to my world."
-              : stop === 8
-                ? "Leave Your Mark"
-                : stop === 0
-                  ? "Sandesh Kumar"
-                  : stops[stop]}
-      </div>
-      <div className="visitFoot">
-        {!stop ? (
-          <button onClick={() => visit(1)}>Knock to enter</button>
-        ) : (
-          <>
-            <select
-              aria-label="Guide me to"
-              value={stop}
-              onChange={(e) => visit(+e.target.value)}
-            >
-              {stops.slice(1).map((v, i) => (
-                <option value={i + 1} key={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-            {!!room && (
-              <a href={"/#" + names[room].replaceAll(" ", "-")}>
-                Explore {stops[stop]} ↗
-              </a>
-            )}
-            {stop === 8 ? (
-              <button disabled={open} onClick={() => read()}>
-                {open ? "Opening…" : "Open guestbook"}
-              </button>
-            ) : stop === 9 ? (
-              <a href="/#Entrance">Exit</a>
-            ) : (
-              <button onClick={() => visit(8)}>Guestbook →</button>
-            )}
-          </>
+      <div className="visit" inert={writing}>
+        {!wait && (
+          <House
+            {...{
+              start,
+              here,
+              stop,
+              hidden,
+              notes,
+              action,
+              react,
+              visit,
+              read,
+              arrive,
+              open,
+            }}
+            finished={() => write(true)}
+          />
         )}
-        {!hidden && (
-          <>
-            <button onClick={() => react("pet")}>Pet cat</button>
-            <button onClick={() => react("meow")}>Meow</button>
-          </>
-        )}
+        <div className="visitTop">
+          <Link href="/#Ground-Floor">Explore independently</Link>
+          <a href="/resume">Résumé</a>
+          <a href="/guestbook">Text guestbook</a>
+          <button onClick={() => hide(!hidden)}>
+            {hidden ? "Show cat" : "Hide cat"}
+          </button>
+          <button
+            aria-pressed={sound}
+            onClick={() => {
+              if (!audio.current) audio.current = new AudioContext();
+              audio.current.resume();
+              enable(!sound);
+            }}
+          >
+            Sound {sound ? "on" : "off"}
+          </button>
+        </div>
+        <div className="visitTitle" aria-live="polite">
+          {here !== stop
+            ? "Following the path…"
+            : stop === 9
+              ? "Thanks for being a small part of my journey."
+              : stop === 1
+                ? "Welcome to my world."
+                : stop === 8
+                  ? "Leave Your Mark"
+                  : stop === 0
+                    ? "Sandesh Kumar"
+                    : stops[stop]}
+        </div>
+        <div className="visitFoot">
+          {!stop ? (
+            <button onClick={() => visit(1)}>Knock to enter</button>
+          ) : (
+            <>
+              <select
+                aria-label="Guide me to"
+                value={stop}
+                onChange={(e) => visit(+e.target.value)}
+              >
+                {stops.slice(1).map((v, i) => (
+                  <option value={i + 1} key={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+              {!!room && (
+                <a href={"/#" + names[room].replaceAll(" ", "-")}>
+                  Explore {stops[stop]} ↗
+                </a>
+              )}
+              {stop === 8 ? (
+                <button disabled={open} onClick={() => read()}>
+                  {open ? "Opening…" : "Open guestbook"}
+                </button>
+              ) : stop === 9 ? (
+                <Link href="/#Entrance">Exit</Link>
+              ) : (
+                <button onClick={() => visit(8)}>Guestbook →</button>
+              )}
+            </>
+          )}
+          {!hidden && (
+            <>
+              <button onClick={() => react("pet")}>Pet cat</button>
+              <button onClick={() => react("meow")}>Meow</button>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 export default function Page() {
