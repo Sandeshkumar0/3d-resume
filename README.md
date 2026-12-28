@@ -114,3 +114,11 @@ Open `/house?book` for the desk or `/guestbook` for the keyboard and text view. 
 Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Install Chromium through Playwright or provide CHROMIUM_PATH. Unit tests use isolated in-memory SQLite. The browser preview test mocks the signing response to avoid publishing test data.
 
 The original Blender rig is approximately 667 KiB. Rebuild from the repository root with `blender -b -P scripts/ginger.py`. Runtime bone poses blend using damping and distance-based leg motion. The model is stylized and has no baked motion clips. The guided canvas caps DPR at 1.35 and reuses three 256-square maps for wood, fur and the contact shadow. Hardware frame rates and physical mobile devices remain unmeasured.
+
+### Discoveries and frame inspection
+
+At the porch, select the yarn, cardboard box or bowl. All three discoveries unlock Ginger’s friend. The welcome flag and object names stay in this browser’s local storage and remain separate from guestbook records. Blocking storage still allows play within the current visit.
+
+Choose Achievements to face the three framed résumé milestones. Select a physical frame or its matching keyboard control, use Next frame to move between milestones, and use Escape or All frames to return. The emblems are original typographic designs. They do not represent scans of award certificates.
+
+The guestbook wall presents up to six approved cards with optional mascot illustrations. Read the visitor wall provides an equivalent list of controls. A confirmed signature animates in ink, with an optional pen sound in the 3D tour. Reduced motion keeps the written signature visible immediately.
