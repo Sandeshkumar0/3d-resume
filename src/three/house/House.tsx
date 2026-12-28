@@ -138,7 +138,7 @@ function Gallery() {
         return (
           <group
             key={i}
-            position={[side * 2.48, 0, goal(i + 1) - 0.96]}
+            position={[side * 2.48, 0, goal(i + 1) - (i === 3 ? 0.03 : 0.96)]}
             rotation-y={-side * 0.96}
             onClick={() =>
               router.push("/#" + names[rooms[i + 1]].replaceAll(" ", "-"))
@@ -267,12 +267,17 @@ function Scene(p: Props) {
     if (close && s.book >= 2.4 && s.book - dt < 2.4) p.finished();
     const wall = p.stop === 6 && Math.abs(gap) < 0.32;
     const focus = wall && p.honor >= 0;
-    const center = goal(6) - (focus ? p.honor - 1 : 0) * spacing;
+    const center =
+      goal(6) -
+      (focus ? p.honor - 1 : 0) * spacing -
+      (focus && !portrait
+        ? Math.min(0.81, (0.43 * size.width) / size.height)
+        : 0);
     const x = wall
       ? focus
         ? portrait
           ? 0.13
-          : -0.91
+          : -0.54
         : portrait
           ? 1.56
           : 0.65
@@ -290,7 +295,11 @@ function Scene(p: Props) {
         ? center
         : close
           ? -10.08
-          : s.z + (portrait ? 4.85 : 3.35) + (1 - approach) * 6;
+          : s.z +
+            (portrait
+              ? Math.max(4.85, (2.56 * size.height) / size.width)
+              : 3.35) +
+            (1 - approach) * 6;
     const y = desk
       ? 1.91
       : wall
@@ -319,11 +328,7 @@ function Scene(p: Props) {
               : p.stop
                 ? 0.81
                 : 0.77,
-        wall
-          ? center + (focus && !portrait ? 0.62 : 0)
-          : close
-            ? -10.75
-            : s.z - 1.03,
+        wall ? center : close ? -10.75 : s.z - 1.03,
       ),
       1 - Math.exp(-dt * 6),
     );

@@ -59,7 +59,9 @@ export function Print({
       gap = cv.height / (rows.length + 1);
     rows.forEach((s, i) => {
       ctx.font =
-        (i ? "italic " : "") + Math.min(gap * 0.7, i ? 48 : 68) + "px Georgia";
+        (i ? "italic " : "") +
+        Math.min(gap * 0.74, s.length < 5 ? 188 : i ? 74 : 82) +
+        "px Georgia";
       if (hand) ctx.font = "64px Caveat, cursive";
       ctx.fillText(s, 384, (i + 1) * gap, 690);
     });

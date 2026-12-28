@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useRef, useState } from "react";
 import { Group, MathUtils } from "three";
 import { Block, Print } from "./Desk";
@@ -118,8 +118,21 @@ export function Honors({
   active: number;
   choose: (i: number) => void;
 }) {
+  const ratio = useThree((s) => s.size.width / s.size.height);
+  const group = useRef<Group>(null);
+  useFrame((_, dt) => {
+    const g = group.current!;
+    const factor = MathUtils.damp(
+      g.scale.x,
+      active < 0 ? Math.min(1, ratio * 1.16) : 1,
+      7,
+      dt,
+    );
+    g.scale.set(factor, factor, 1);
+    g.position.y = 1.53 * (1 - factor);
+  });
   return (
-    <group position={[-2.87, 0, goal(6)]} rotation-y={Math.PI / 2}>
+    <group ref={group} position={[-2.87, 0, goal(6)]} rotation-y={Math.PI / 2}>
       <Block at={[0, 1.7, -0.05]} d={[3.94, 3.4, 0.03]} c="#394541" />
       <Print
         at={[0, 2.86, 0.01]}

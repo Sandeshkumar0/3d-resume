@@ -192,7 +192,10 @@ function Visit() {
             Sound {sound ? "on" : "off"}
           </button>
         </div>
-        <div className="visitTitle" aria-live="polite">
+        <div
+          className={stop === 6 && honor >= 0 ? "sr-only" : "visitTitle"}
+          aria-live="polite"
+        >
           {here !== stop
             ? "Following the path…"
             : stop === 9
