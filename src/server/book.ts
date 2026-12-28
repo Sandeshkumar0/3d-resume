@@ -30,13 +30,14 @@ function db() {
     idle_timeout: 15,
     connect_timeout: 6,
   }));
-  setup ??= sql
-    .unsafe(schema)
-    .simple()
-    .catch((err) => {
-      setup = undefined;
-      throw err;
-    });
+  if (!process.env.VERCEL)
+    setup ??= sql
+      .unsafe(schema)
+      .simple()
+      .catch((err) => {
+        setup = undefined;
+        throw err;
+      });
   return {
     prepare(query: string) {
       let index = 0;
@@ -79,7 +80,16 @@ function authorized(r: Request) {
     )
   );
 }
+function paused() {
+  return (
+    !!process.env.VERCEL &&
+    process.env.BOOK_PATH !== ":memory:" &&
+    (process.env.BOOK_ENABLED !== "1" ||
+      (process.env.BOOK_ADMIN?.length ?? 0) < 32)
+  );
+}
 export async function stats() {
+  if (paused()) return json({ paused: true });
   const d = db();
   return json({
     ...(await d
@@ -96,6 +106,10 @@ export async function stats() {
 }
 export async function list(r: Request, admin = false) {
   if (admin && !authorized(r)) return error("Access denied", 401);
+  if (paused())
+    return admin
+      ? error("Signing is paused", 503)
+      : json({ items: [], more: false, paused: true });
   const q = new URL(r.url).searchParams;
   const page = Math.min(
     100000,
@@ -121,6 +135,7 @@ export async function list(r: Request, admin = false) {
 }
 export async function moderate(r: Request, id: string) {
   if (!authorized(r)) return error("Access denied", 401);
+  if (paused()) return error("Signing is paused", 503);
   if (r.method === "DELETE")
     return (await db().prepare("delete from guestbook where id=?").run(id))
       .changes
@@ -145,6 +160,7 @@ export async function moderate(r: Request, id: string) {
     : error("Missing", 404);
 }
 export async function submit(r: Request) {
+  if (paused()) return error("Signing is paused", 503);
   if (
     r.headers.get("content-type")?.split(";")[0] !== "application/json" ||
     r.headers.get("sec-fetch-site") === "cross-site"

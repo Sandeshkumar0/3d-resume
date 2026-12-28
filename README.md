@@ -122,3 +122,5 @@ At the porch, select the yarn, cardboard box or bowl. All three discoveries unlo
 Choose Achievements to face the three framed résumé milestones. Select a physical frame or its matching keyboard control, use Next frame to move between milestones, and use Escape or All frames to return. The emblems are original typographic designs. They do not represent scans of award certificates.
 
 The guestbook wall presents up to six approved cards with optional mascot illustrations. Read the visitor wall provides an equivalent list of controls. A confirmed signature animates in ink, with an optional pen sound in the 3D tour. Reduced motion keeps the written signature visible immediately.
+
+Vercel serves the portfolio independently of signing. Vercel requests never bootstrap the PostgreSQL schema. After provisioning the tables separately, set BOOK_ENABLED=1 and configure BOOK_ADMIN to enable signing.

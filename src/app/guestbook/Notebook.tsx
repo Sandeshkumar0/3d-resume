@@ -1,4 +1,5 @@
 "use client";
+import { email } from "../../data/resume";
 import { useState, useEffect } from "react";
 import {
   type Note,
@@ -29,6 +30,7 @@ export default function Notebook({
   selected?: Note;
   close?: () => void;
 }) {
+  const [paused, pause] = useState(false);
   const [form, set] = useState(empty),
     [page, turn] = useState(1),
     [notes, show] = useState<Note[]>([]),
@@ -49,7 +51,8 @@ export default function Notebook({
         if (alive) {
           show(data.items);
           next(data.more);
-          count(s);
+          pause(!!s.paused);
+          count(s.paused ? undefined : s);
           load(false);
         }
       })
@@ -90,13 +93,15 @@ export default function Notebook({
             </div>
           )}
           {selected && <Signature note={selected} />}
-          {loading
-            ? "Turning pages…"
-            : !notes.length && page === 1
-              ? "Be the first to leave a note."
-              : notes
-                  .filter((n) => n.id !== selected?.id)
-                  .map((n) => <Signature key={n.id} note={n} />)}
+          {paused
+            ? "Guestbook signing is currently closed."
+            : loading
+              ? "Turning pages…"
+              : !notes.length && page === 1
+                ? "Be the first to leave a note."
+                : notes
+                    .filter((n) => n.id !== selected?.id)
+                    .map((n) => <Signature key={n.id} note={n} />)}
           <div>
             <button
               disabled={page === 1 || loading}
@@ -129,7 +134,14 @@ export default function Notebook({
         </section>
         <section>
           <h2>{stamp ? "Signed in ink" : "A page for you"}</h2>
-          {stamp ? (
+          {paused ? (
+            <>
+              <div className="hand">
+                Thanks for visiting. I’d love to hear from you.
+              </div>
+              <a href={"mailto:" + email}>Email Sandesh</a>
+            </>
+          ) : stamp ? (
             <div className="written">
               <Signature writing note={signature} />
               <div role="status">
@@ -149,7 +161,7 @@ export default function Notebook({
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (pending) return;
+                if (pending || loading) return;
                 wait(true);
                 fail("");
                 try {
