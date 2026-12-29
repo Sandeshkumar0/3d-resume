@@ -10,7 +10,7 @@ import {
   MeshBasicMaterial,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { wood, fur } from "./materials";
+import { wood, fur, plaster } from "./materials";
 export const walnut = "#704732",
   dark = "#39271f",
   gold = "#c9a66b",
@@ -20,6 +20,7 @@ export const walnut = "#704732",
 const geometries = {
   wood: new BoxGeometry(),
   stone: new BoxGeometry(),
+  plaster: new BoxGeometry(),
   soft: new RoundedBoxGeometry(1, 1, 1, 1, 0.09),
   leaf: new IcosahedronGeometry(1, 0),
   round: new CylinderGeometry(0.5, 0.5, 1, 16),
@@ -43,6 +44,12 @@ const matte = new MeshStandardMaterial({ roughness: 0.8 });
 const materials = {
   wood: timber,
   stone: cloth,
+  plaster: new MeshStandardMaterial({
+    map: plaster,
+    bumpMap: plaster,
+    bumpScale: 0.009,
+    roughness: 0.94,
+  }),
   soft: cloth,
   leaf: matte,
   round: matte,
@@ -128,7 +135,50 @@ export function frame(
   h: number,
   z = 0.12,
 ) {
-  b(x, y, z, w + 0.19, h + 0.19, 0.12, dark, "soft");
+  b(x, y, z, w + 0.19, h + 0.19, 0.12, dark);
+  // The print sits behind the walnut lip and the narrow inner fillet.
+  for (const side of [-1, 1]) {
+    b(x + side * (w / 2 + 0.073), y, z + 0.092, 0.044, h + 0.19, 0.085, walnut);
+    b(
+      x,
+      y + side * (h / 2 + 0.073),
+      z + 0.092,
+      w + 0.102,
+      0.044,
+      0.085,
+      walnut,
+    );
+    b(
+      x + side * (w / 2 + 0.045),
+      y,
+      z + 0.107,
+      0.012,
+      h + 0.102,
+      0.026,
+      gold,
+      "brass",
+    );
+    b(
+      x,
+      y + side * (h / 2 + 0.045),
+      z + 0.107,
+      w + 0.078,
+      0.012,
+      0.026,
+      gold,
+      "brass",
+    );
+    b(
+      x + side * w * 0.2,
+      y + h / 2 + 0.28,
+      0.1,
+      0.032,
+      0.04,
+      0.2,
+      gold,
+      "brass",
+    );
+  }
   b(x, y, z + 0.065, w + 0.12, h + 0.12, 0.035, gold, "brass");
   b(x, y, z + 0.09, w + 0.075, h + 0.075, 0.026, cream, "stone");
   b(x, y + h / 2 + 0.28, z + 0.15, w * 0.68, 0.055, 0.27, gold, "brass");

@@ -71,7 +71,7 @@ export function sample(p: number, portrait: boolean, out: Pose, cruise = 0) {
     -s * (i === end ? 0 : 2.54) * t,
     M.lerp(
       0.87,
-      i === end ? 1.06 : i === 1 || i === 2 || i === last ? 1.18 : 1.02,
+      i === end ? 1.06 : i === last ? 1.54 : i === 1 || i === 2 ? 1.18 : 1.02,
       t,
     ),
     M.lerp(i === 1 && arrival ? -2.15 : aisle - 2.55, z, t),

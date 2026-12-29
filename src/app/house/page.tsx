@@ -299,6 +299,9 @@ function Visit() {
               >
                 Menu
               </button>
+              <Link className="original-tour" href="/">
+                House tour
+              </Link>
               <a href={pdf}>Résumé ↗</a>
             </div>
           </div>
@@ -311,7 +314,7 @@ function Visit() {
               {menu === "nav" ? (
                 <>
                   <a href="/resume">Quick Portfolio</a>
-                  <Link href="/#Ground-Floor">Explore independently</Link>
+                  <Link href="/">Original house tour</Link>
                   <Link href="/#Engineering-Lab">Explore Projects ↗</Link>
                   <a href="/guestbook">Text guestbook</a>
                   <button onClick={() => light(!lite)} aria-pressed={lite}>

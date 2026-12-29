@@ -19,3 +19,7 @@ The 390×844 end frame exposed a conflict between the visitor wall header and fa
 ## Final checks and guestbook readiness
 The corrected mobile farewell and labels passed visual inspection. On 3f0592d, continuous travel averaged 48.4 FPS at 1280x720 and 57.2 FPS at an emulated 390x844 on Iris Xe. Both stationary stops reached 60 FPS. SwiftShader ranged from 3.3 to 11.2 FPS. The 49-second recording and before/after captures use this tour build.
 Actions 52387736965 passed 16 browser scenarios and timed out on keyboard signing. The submit handler could ignore input during initial loading. Disabled the button with visible loading feedback and held the stats response in the test to exercise this case. Recheck the suite and preview before review. Production unchanged.
+
+## Interior study and separate tour navigation
+The original tour at / was active. Added distinct links from the résumé and guided tour. Preserved the original room images. Updated guided wall textures, trim, gallery mats, lighting and experience camera framing using original geometry and generated materials. Reference links and eight views are in the local Interior-review.html.
+Production build, lint and 12 unit tests passed. Chromium visited seven rooms at 960x600, resized to 390x844 and returned via Original house tour. No new physical-device or performance benchmark. Local review only. Next step is visual review before deployment.

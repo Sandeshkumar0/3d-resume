@@ -1,9 +1,53 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useRef, useState } from "react";
-import { Group, MathUtils } from "three";
+import { useMemo, useEffect, useRef, useState } from "react";
+import { CanvasTexture, SRGBColorSpace, Group, MathUtils } from "three";
+import { Joinery, type Put } from "./Workshop";
 import { Block, Print } from "./Desk";
 import { awards } from "../../data/resume";
 
+// Bake brass lamp washes and contact shadows once for the entire triptych.
+function GalleryWall() {
+  const map = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1182;
+    canvas.height = 1020;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#384d43";
+    ctx.fillRect(0, 0, 1182, 1020);
+    for (const x of [243, 591, 939]) {
+      const wash = ctx.createRadialGradient(x, 322, 5, x, 322, 292);
+      wash.addColorStop(0, "#ffe9acdd");
+      wash.addColorStop(0.45, "#edbc6d45");
+      wash.addColorStop(1, "#ffca6500");
+      ctx.fillStyle = wash;
+      ctx.fillRect(x - 300, 0, 600, 640);
+      ctx.save();
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 14;
+      ctx.shadowColor = "#0c0805ee";
+      ctx.fillStyle = "#211b13";
+      ctx.fillRect(x - 154, 359, 308, 404);
+      ctx.restore();
+    }
+    const img = ctx.getImageData(0, 0, 1182, 1020);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const grain =
+        ((Math.imul(i ^ (i >>> 7), 1597334677) >>> 24) / 255) * 10 - 5;
+      for (let k = 0; k < 3; k++) img.data[i + k] += grain;
+    }
+    ctx.putImageData(img, 0, 0);
+    const t = new CanvasTexture(canvas);
+    t.colorSpace = SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => map.dispose(), [map]);
+  return (
+    <mesh position={[0, 1.7, -0.05]}>
+      <boxGeometry args={[3.94, 3.4, 0.03]} />
+      <meshStandardMaterial map={map} roughness={0.94} />
+    </mesh>
+  );
+}
 export const spacing = 1.16;
 function Frame({
   index,
@@ -48,11 +92,11 @@ function Frame({
       >
         <Block at={[0, 0, 0]} d={[1.04, 1.36, 0.09]} c="#462819" />
         <Block at={[0, 0, 0.046]} d={[0.98, 1.3, 0.024]} c="#cfab66" />
-        <Block at={[0, 0, 0.064]} d={[0.94, 1.26, 0.023]} c="#201912" />
+        <Block at={[0, 0, 0.064]} d={[0.94, 1.26, 0.023]} c="#efe0be" />
         <Print
           at={[0, 0, 0.078]}
-          w={0.9}
-          h={1.21}
+          w={0.845}
+          h={1.14}
           lines={[
             "",
             "",
@@ -102,13 +146,25 @@ function Frame({
           />
         </mesh>
       </group>
-      <Block at={[0, 0.81, 0.09]} d={[0.6, 0.047, 0.18]} c="#af8248" />
+
       <mesh position={[0, 0.779, 0.1]}>
         <boxGeometry args={[0.55, 0.014, 0.14]} />
         <meshBasicMaterial color={hover ? "white" : "#ffe0a1"} />
       </mesh>
     </group>
   );
+}
+function surround(b: Put) {
+  for (const s of [-1, 1]) {
+    b(s * 1.93, 1.7, 0, 0.08, 3.4, 0.11, "#4b2b1f");
+    b(0, 1.7 + s * 1.645, 0, 3.8, 0.11, 0.11, "#4b2b1f");
+    b(s * 1.875, 1.7, 0.01, 0.014, 3.18, 0.03, "#bf9557", "brass");
+    b(0, 1.7 + s * 1.58, 0.01, 3.74, 0.014, 0.03, "#bf9557", "brass");
+  }
+  for (const x of [-spacing, 0, spacing]) {
+    b(x, 2.34, 0.005, 0.105, 0.15, 0.085, "#9c723a", "brass");
+    b(x, 2.34, 0.105, 0.68, 0.055, 0.17, "#cba365", "brass");
+  }
 }
 export function Honors({
   active,
@@ -132,13 +188,8 @@ export function Honors({
   });
   return (
     <group ref={group} position={[0, 0, 0.19]}>
-      <Block at={[0, 1.7, -0.05]} d={[3.94, 3.4, 0.03]} c="#394541" />
-      <Print
-        at={[0, 2.86, 0.01]}
-        w={3.46}
-        h={0.39}
-        lines={["“Small steps, taken often, change where you stand.”"]}
-      />
+      <GalleryWall />
+      <Joinery build={surround} />
       {awards.map((a, i) => (
         <Frame key={a.title} index={i} active={active === i} choose={choose} />
       ))}
