@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Sparkles } from "@react-three/drei";
+
 import { Suspense, useRef, useMemo, RefObject } from "react";
 import {
   Group,
@@ -31,6 +31,8 @@ import { Bay, DoorPanel, Garden, Pool } from "./Environment";
 import { ProjectExhibit } from "./ProjectExhibit";
 
 type Props = {
+  instant: boolean;
+  posters: Record<number, string>;
   progress: RefObject<number>;
   stop: number;
   arrive: (i: number) => void;
@@ -80,6 +82,8 @@ function Scene(p: Props) {
     pointing: false,
     facing: 0,
     paused: false,
+    roam: 0,
+    drift: 0,
     p: stations[p.stop],
     focus: 0,
     book: 0,
@@ -95,22 +99,31 @@ function Scene(p: Props) {
       dt = Math.min(0.1, delta),
       portrait = size.width < size.height * 0.88;
     const cam = camera as PerspectiveCamera;
-    const fov = portrait ? 64 : 52;
+    const fov = portrait
+      ? M.clamp(
+          (2 * Math.atan((0.414 * size.height) / size.width) * 180) / Math.PI,
+          64,
+          98,
+        )
+      : 52 +
+        9 *
+          M.smoothstep(s.p, 0.34, 0.367) *
+          (1 - M.smoothstep(s.p, 0.634, 0.66));
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }
-    if (!p.lite && ++s.frame >= 75) {
+    if (!p.lite && ++s.frame >= 40) {
       const fps = s.frame / (s.total + delta);
       if (fps < 36 && viewport.dpr > 0.67)
         setDpr(Math.max(0.65, viewport.dpr - 0.2));
       s.total = s.frame = 0;
     } else s.total += delta;
-    const locked = p.focus >= 0 || p.open;
+
     const desired = p.focus >= 0 ? stations[p.focus] : p.progress.current;
     const gap = desired - s.p;
     s.p += M.clamp(gap * (1 - Math.exp(-dt * 14)), -dt * 0.66, dt * 0.66);
-    if (Math.abs(desired - s.p) < 0.00002) s.p = desired;
+    if (p.instant || Math.abs(desired - s.p) < 0.00002) s.p = desired;
     const i = indexAt(s.p),
       z = zAt(i),
       sign = side(i);
@@ -126,11 +139,12 @@ function Scene(p: Props) {
       14,
       dt,
     );
-    sample(s.p, portrait, route, s.cruise);
+    sample(s.p, portrait, route, p.instant ? 0 : s.cruise);
     const { eye, look, cat, turn, perch } = route;
     s.focus = M.clamp(s.focus + (p.focus >= 0 ? dt : -dt) / 0.98, 0, 1);
     s.book = M.damp(s.book, p.open ? 1 : 0, 4, dt);
-    const f = M.smoothstep(s.focus, 0.25, 1) * turn;
+    const f =
+      M.smoothstep(s.focus, 0.25, 1) * turn * (i >= 3 && i < last ? 0 : 1);
     s.offset = M.damp(
       s.offset,
       p.honor >= 0 ? (1 - p.honor) * spacing : 0,
@@ -152,7 +166,7 @@ function Scene(p: Props) {
     camera.lookAt(look);
     interior.current!.visible = s.p > 0.023;
     door.current!.rotation.y = 1.59 * M.smoothstep(s.p, 0.027, 0.055);
-    s.paused = locked && Math.abs(gap) < 0.0001 && s.focus > 0.97;
+    s.paused = p.writing;
     if (!s.paused) {
       s.age += dt;
       s.idle += dt;
@@ -161,9 +175,24 @@ function Scene(p: Props) {
         s.reaction = p.action.kind;
         s.age = s.idle = 0;
       }
+      // Walk a short loop on clear floor, easing back onto the route on departure.
+      const roam =
+        Math.abs(gap) < 0.0001 &&
+        (!i || (i >= 3 && i < last)) &&
+        s.age > 3.4 &&
+        !p.instant &&
+        !p.hidden;
+      s.roam = roam ? (s.roam + dt) % 10 : 0;
+      const phase = Math.min(1, s.roam / 4) * Math.PI * 2;
+      const radius = i ? (portrait ? 0.13 : 0.21) : 0.68;
+      s.drift = M.damp(s.drift, radius * Math.sin(phase), 10, dt);
+      if (i) cat.z -= s.drift;
+      else cat.x += s.drift;
       const step = s.first ? 0 : cat.distanceTo(previous.cat);
       s.first = false;
-      s.speed = (step / Math.max(dt, 0.001)) * (gap >= 0 ? -1 : 1);
+      s.speed = p.instant
+        ? 0
+        : (step / Math.max(dt, 0.001)) * (gap >= 0 ? -1 : 1);
       s.distance += step;
       if (step > 0.001) s.idle = 0;
       s.stop = [0, 1, 5, 3, 4, 6, 2, 8][chapter(i)];
@@ -203,7 +232,7 @@ function Scene(p: Props) {
     <>
       <color attach="background" args={["#ffd29d"]} />
       <fog attach="fog" args={["#c6ac90", 5, 19]} />
-      <hemisphereLight intensity={1.68} groundColor="#b69072" color="#fff4de" />
+      <hemisphereLight intensity={1.68} groundColor="#bda290" color="#fff9ef" />
       <directionalLight ref={sun} position={[4, 7, 4]} intensity={2} />
       <primitive object={target} />
       <spotLight
@@ -236,6 +265,7 @@ function Scene(p: Props) {
                   <ProjectExhibit
                     i={i}
                     active={i === p.stop}
+                    message={p.posters[i]}
                     selected={i === p.focus}
                     show={p.show}
                   />
@@ -265,16 +295,6 @@ function Scene(p: Props) {
             ),
         )}
       </group>
-      {!p.lite && (
-        <Sparkles
-          count={50}
-          scale={[5, 3, 5]}
-          position={[0, 1.55, zAt(p.stop)]}
-          color="#ffdb8d"
-          speed={0.18}
-          size={2}
-        />
-      )}
       <group ref={guide}>
         {!p.hidden && (
           <>
@@ -294,7 +314,11 @@ function Scene(p: Props) {
 export default function House(p: Props) {
   return (
     <Canvas
-      frameloop={p.writing ? "never" : "always"}
+      frameloop={
+        p.writing || p.honor === -2 || (p.focus >= 3 && p.focus < last)
+          ? "never"
+          : "always"
+      }
       dpr={p.lite ? 0.65 : Math.min(devicePixelRatio, 1.35)}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       camera={{ position: [0, 1.45, 8], near: 0.045, far: 32 }}

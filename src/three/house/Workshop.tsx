@@ -16,14 +16,14 @@ export const walnut = "#704732",
   gold = "#c9a66b",
   cream = "#f4ebdd",
   ink = "#202a29",
-  pine = "#243d32";
+  pine = "#233935";
 const geometries = {
   wood: new BoxGeometry(),
   stone: new BoxGeometry(),
   plaster: new BoxGeometry(),
   soft: new RoundedBoxGeometry(1, 1, 1, 1, 0.09),
   leaf: new IcosahedronGeometry(1, 0),
-  round: new CylinderGeometry(0.5, 0.5, 1, 16),
+  round: new CylinderGeometry(0.5, 0.5, 1, 32),
   light: new BoxGeometry(),
   brass: new BoxGeometry(),
 };
@@ -31,8 +31,8 @@ type Shape = keyof typeof geometries;
 const timber = new MeshStandardMaterial({
   map: wood,
   bumpMap: wood,
-  bumpScale: 0.012,
-  roughness: 0.68,
+  bumpScale: 0.018,
+  roughness: 0.55,
 });
 const cloth = new MeshStandardMaterial({
   map: fur,
@@ -50,7 +50,7 @@ const materials = {
     bumpScale: 0.009,
     roughness: 0.94,
   }),
-  soft: cloth,
+  soft: new MeshStandardMaterial({ roughness: 0.47 }),
   leaf: matte,
   round: matte,
   light: new MeshBasicMaterial({ toneMapped: false }),
@@ -152,7 +152,7 @@ export function frame(
       x + side * (w / 2 + 0.045),
       y,
       z + 0.107,
-      0.012,
+      0.018,
       h + 0.102,
       0.026,
       gold,
@@ -163,7 +163,7 @@ export function frame(
       y + side * (h / 2 + 0.045),
       z + 0.107,
       w + 0.078,
-      0.012,
+      0.018,
       0.026,
       gold,
       "brass",

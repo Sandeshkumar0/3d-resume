@@ -67,13 +67,15 @@ export const projects: Entry[] = [
   {
     title: "AeroDrive",
     repo: "aerodrive_rental",
+    demo: "https://aerodrive-app.vercel.app/",
     body: "Car rental prototype · I implemented fleet browsing, date-based bookings, cancellations, document uploads and admin workflows. Authentication uses JWT and hashed OTP checks. I integrated Django ORM and configured Nginx.",
-    flow: ["React", "Django · booking workflows", "MongoDB"],
+    flow: ["React", "Django · booking workflows", "PostgreSQL"],
   },
   {
     title: "Cubenikal",
     repo: "Cubenikal",
-    body: "I built a dependency-free 3D block puzzle with procedural generation, perspective rendering, drag controls, undo and scoring.",
+    demo: "https://cubenikal.vercel.app/",
+    body: "Fork of Snehan23051630/Cubenikal · A dependency-free 3D block puzzle with procedural generation, perspective rendering, drag controls, undo and scoring.",
     flow: ["JavaScript", "Perspective projection", "HTML Canvas"],
   },
 ];

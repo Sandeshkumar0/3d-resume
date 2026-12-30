@@ -1,5 +1,6 @@
 import { wood } from "./materials";
-import { useTexture, Sparkles, Html } from "@react-three/drei";
+import { email, github, linkedin, pdf } from "../../data/resume";
+import { useTexture, Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { CanvasTexture, SRGBColorSpace, Group, Mesh, MathUtils } from "three";
 import { useEffect, useMemo, useRef } from "react";
@@ -149,6 +150,40 @@ export function Desk({
   const portrait = useTexture("/portraits/professional.webp");
   return (
     <group position={[0, 0, 0]}>
+      <Block at={[0, 0.6, 0.51]} d={[2.39, 0.29, 0.07]} c="#48291d" />
+      {[
+        ["Email", "mailto:" + email],
+        ["GitHub", github],
+        ["LinkedIn", linkedin],
+        ["Résumé", pdf],
+      ].map(([name, href], j) => (
+        <group
+          key={name}
+          position={[(j - 1.5) * 0.54, 0.602, 0.57]}
+          rotation-x={-0.14}
+          onClick={(e) => {
+            e.stopPropagation();
+            window.open(href, "_blank", "noopener,noreferrer");
+          }}
+        >
+          <Block at={[0, 0, 0]} d={[0.505, 0.206, 0.035]} c="#b18c54" />
+          <Print
+            at={[0, 0, 0.02]}
+            w={0.479}
+            h={0.184}
+            bg="#20352f"
+            lines={[name]}
+          />
+        </group>
+      ))}
+      {["#415944", "#996645", "#914a36"].map((c, j) => (
+        <Block
+          key={c}
+          at={[-0.625, 0.84 + j * 0.067, -0.27]}
+          d={[0.37, 0.063, 0.34]}
+          c={c}
+        />
+      ))}
       <Block at={[0, 0.75, 0]} d={[2.8, 0.11, 1.18]} c="#81442b" />
       {[-1, 1].flatMap((s) =>
         [-1, 1].map((t) => (
@@ -190,13 +225,6 @@ export function Desk({
           intensity={2.3}
           distance={3}
           color="#ffca78"
-        />
-        <Sparkles
-          count={32}
-          scale={1.4}
-          size={2}
-          speed={0.24}
-          color="#ffe3b0"
         />
       </group>
       <Block at={[0.94, 1.08, -0.34]} d={[0.44, 0.54, 0.05]} c="#b68c48" />

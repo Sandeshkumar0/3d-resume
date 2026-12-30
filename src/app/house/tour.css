@@ -115,7 +115,6 @@
   z-index: -1;
 }
 .intro h1,
-.study h2,
 .farewell p {
   font:
     clamp(29px, 3.5vw, 56px)/1.08 Georgia,
@@ -206,72 +205,6 @@
 .farewell a {
   margin: 0 12px;
 }
-dialog.study {
-  margin: auto 3vw auto auto;
-  width: min(42vw, 510px);
-  padding: 0 28px 28px;
-  background: #162822;
-  color: #f4ebdd;
-  border: 1px solid #c9a66b8a;
-  overscroll-behavior: contain;
-  animation: reveal 0.38s 0.64s both;
-  box-shadow: 0 25px 90px #0006;
-}
-.study::backdrop {
-  background: #0c19162b;
-}
-.study button.return:not(.close) {
-  position: sticky;
-  top: 0;
-  background: #162822;
-  border: 0;
-  border-radius: 0;
-  margin: 0 0 14px;
-  padding: 17px 0;
-  color: #ffd59a;
-  width: 100%;
-}
-.study img {
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
-  margin: 16px 0;
-}
-.study h2 {
-  font-size: clamp(29px, 3vw, 41px);
-}
-.study h3 {
-  margin: 20px 0 0;
-  color: #f1ca8b;
-  font-size: 18px;
-}
-.study p {
-  margin: 8px 0 16px;
-}
-.study summary,
-.study a {
-  padding: 14px 0;
-  cursor: pointer;
-  color: #ffd59a;
-}
-.study details {
-  border-top: 1px solid #c9a66b55;
-}
-.study ol {
-  font:
-    13px/2 "JetBrains Mono Variable",
-    monospace;
-}
-.study .pager,
-.study .sources {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.study .pager {
-  margin-top: 22px;
-}
 @keyframes reveal {
   from {
     opacity: 0;
@@ -319,15 +252,6 @@ dialog.study {
     display: grid;
     gap: 0;
   }
-  dialog.study {
-    inset: auto 0 0;
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    max-height: 67dvh;
-    border-radius: 18px 18px 0 0;
-    padding: 0 21px 22px;
-  }
 }
 @media (max-height: 510px) {
   .rail {
@@ -343,11 +267,6 @@ dialog.study {
   }
   .base {
     bottom: 2%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  dialog.study {
-    animation: none;
   }
 }
 @media (hover: none) {

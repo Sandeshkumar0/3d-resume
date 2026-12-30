@@ -268,10 +268,18 @@ function shell(b: Put, i: number) {
   if (project) {
     for (const s of [-1, 1]) {
       b(s * 2.06, 2, 0.21, 0.62, 3.05, 0.42, dark);
-      for (let j = 0; j < 6; j++)
-        b(s * (1.81 + j * 0.095), 2, 0.44, 0.043, 3.05, 0.072, walnut);
+      for (let j = 0; j < 4; j++)
+        b(s * (1.86 + j * 0.135), 2, 0.44, 0.072, 3.05, 0.072, walnut);
+      for (const y of [0.24, 0.82, 3.12, 3.31]) {
+        b(s * 2.06, y, 0.26, 0.735, 0.129, 0.535, walnut);
+        b(s * 2.06, y + 0.064, 0.26, 0.742, 0.016, 0.549, gold, "brass");
+      }
+      b(s * 1.652, 1.947, 0.071, 0.026, 2.185, 0.067, gold, "brass");
     }
     b(0, 3.23, 0.24, 3.65, 0.5, 0.48, walnut);
+    b(0, 3.193, 0.494, 3.42, 0.226, 0.028, dark);
+    for (const y of [3.054, 3.338])
+      b(0, y, 0.5, 3.52, 0.021, 0.027, gold, "brass");
     b(0, 2.96, 0.34, 1.58, 0.035, 0.14, "#ffe2a6", "light");
   }
 }
@@ -388,14 +396,14 @@ function Terminal({ active, study }: { active: boolean; study: boolean }) {
           lines={
             study
               ? [
-                  "OpenCV   /   CNN",
+                  "Tata Steel   /   OpenCV",
                   "Image processing",
                   "Inference → expression",
                 ]
               : [
-                  "$  skills --list",
-                  "Backend    Frontend    Databases",
-                  "DevOps    AI / ML    Core CS",
+                  "~/eUdyaan-Backend  ·  app.js",
+                  "app.use(helmet());",
+                  'app.use("/api", apiRoutes);',
                   ">  _",
                 ]
           }

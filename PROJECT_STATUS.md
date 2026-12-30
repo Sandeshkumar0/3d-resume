@@ -23,3 +23,16 @@ Actions 52387736965 passed 16 browser scenarios and timed out on keyboard signin
 ## Interior study and separate tour navigation
 The original tour at / was active. Added distinct links from the résumé and guided tour. Preserved the original room images. Updated guided wall textures, trim, gallery mats, lighting and experience camera framing using original geometry and generated materials. Reference links and eight views are in the local Interior-review.html.
 Production build, lint and 12 unit tests passed. Chromium visited seven rooms at 960x600, resized to 390x844 and returned via Original house tour. No new physical-device or performance benchmark. Local review only. Next step is visual review before deployment.
+
+## Ginger tour interaction pass
+Reused ginger.glb, project images and the existing terminal. Click cards or use left/right arrows. Project posters accept /display and /reset locally. Idle walking resumes on the porch and project floor. Production build, lint, type check, 12 unit tests and mobile card/terminal and reduced-motion browser checks passed before final label adjustment. Software WebGL averaged 181 ms/frame over 32 frames at 880x610. Hardware performance remains unverified. Next check poster text clearance.
+Final rebuild passed. Verified Hello Ginger clears the plant in the eUdyaan poster at 880x610. Local preview on port 3313.
+
+## Studio redesign · local /house
+|Stage|State|Evidence or next action|
+|---|---|---|
+|Audit|Passed|Next 16.5.3 / R3F, eight resume entries, three screenshots, existing procedural Ginger and instanced joinery. Baselines in outputs/cards.png, terminal.png, display.png, awards.png. Previous 880×610 software baseline 181 ms/frame.|
+|Implementation|In progress|Replace overlapping dialogs, isolate terminal sessions and reuse only documented project facts.|
+|Verification|Pending|Run responsive and full regression checks against production build.|
+|Publication|Skipped|Local implementation and previews requested.|
+House studio checkpoint — complete. Production build, lint, 12 unit tests and 18 Chromium checks passed including terminal switching, focus and responsive cards. Next requested change replaces the original room routes with the portrait-to-cat entrance and narrated newspaper, then publishes to Vercel.

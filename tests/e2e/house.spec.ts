@@ -60,6 +60,9 @@ test("click every model and restore the scroll position after Back or Escape", a
         timeout: 1100,
       });
     }).toPass({ timeout: 18000 });
+    await page.locator(".paperStack h2").click();
+    await expect(page.locator("dialog h2")).toHaveText("The problem");
+    await page.keyboard.press("ArrowRight");
     await expect(page.locator("dialog")).toContainText(p.body);
     if (i === 0) await page.goBack();
     else await page.keyboard.press("Escape");
@@ -89,7 +92,13 @@ test.describe("touch", () => {
       .locator(".base button")
       .filter({ hasText: "eUdyaan" })
       .tap({ timeout: 60000 });
+    await page.locator(".paperStack h2").tap();
     await expect(page.locator("dialog")).toContainText("The problem");
+    await page.locator("dialog header").getByText(/Terminal/).tap();
+    await page.getByLabel("Command").fill("/display Hello Ginger");
+    await page.getByLabel("Command").press("Enter");
+    await expect(page.getByRole("log")).toContainText(/On the poster.*Hello Ginger/);
+    await page.getByText("View cards").tap();
     await page.getByText(/Next project/).tap();
     await expect(page.locator("dialog h2")).toHaveText(projects[1].title);
     await page.getByText(/Return to tour/).tap();

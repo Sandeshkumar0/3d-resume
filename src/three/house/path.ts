@@ -61,7 +61,15 @@ export function sample(p: number, portrait: boolean, out: Pose, cruise = 0) {
   const cz =
     i === end ? z + (portrait ? 3.72 : 4.08) : z + (portrait ? 0.23 : 1.02);
   const height =
-    i === end ? 1.43 : i === 1 ? 1.25 : i === 2 || i === last ? 1.42 : 1.14;
+    i === end
+      ? 1.43
+      : i === 1
+        ? 1.25
+        : i === 2 || i === last
+          ? 1.42
+          : i >= 3 && i < last
+            ? 1.44
+            : 1.14;
   eye.set(
     cx * t,
     M.lerp(1.28, height, t),
@@ -71,7 +79,15 @@ export function sample(p: number, portrait: boolean, out: Pose, cruise = 0) {
     -s * (i === end ? 0 : 2.54) * t,
     M.lerp(
       0.87,
-      i === end ? 1.06 : i === last ? 1.54 : i === 1 || i === 2 ? 1.18 : 1.02,
+      i === end
+        ? 1.06
+        : i === last
+          ? 1.54
+          : i === 1 || i === 2
+            ? 1.18
+            : i >= 3 && i < last
+              ? 1.19
+              : 1.02,
       t,
     ),
     M.lerp(i === 1 && arrival ? -2.15 : aisle - 2.55, z, t),
@@ -95,8 +111,10 @@ export function sample(p: number, portrait: boolean, out: Pose, cruise = 0) {
               : i === last + 2
                 ? -0.62
                 : portrait
-                  ? 0.58
-                  : 1.14),
+                  ? 0.72
+                  : i >= 3 && i < last
+                    ? 1.49
+                    : 1.14),
       run,
     ),
   );

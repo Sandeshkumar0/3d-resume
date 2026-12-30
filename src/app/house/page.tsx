@@ -15,7 +15,10 @@ import {
   projects,
 } from "../../data/resume";
 import { request, type Note } from "../guestbook/ink";
+import "@fontsource/instrument-serif/latin-400.css";
+import type { Sessions } from "../../data/studio";
 import "./tour.css";
+import "./studio.css";
 const House = dynamic(() => import("../../three/house/House"), {
   ssr: false,
   loading: () => <div>Opening the house…</div>,
@@ -37,6 +40,7 @@ function Visit() {
   const [stop, arrive] = useState(start),
     [menu, toggle] = useState(""),
     [lite, light] = useState(false),
+    [instant, skip] = useState(false),
     [focus, focusOn] = useState(-1),
     [honor, choose] = useState(-1);
   const scroller = useRef<HTMLDivElement>(null),
@@ -54,6 +58,8 @@ function Visit() {
   const [finds, found] = useState<string[]>([]),
     [returning, welcome] = useState(false);
 
+  const [posters, setPosters] = useState<Record<number, string>>({});
+  const [sessions] = useState<Sessions>(() => new Map());
   const locked = focus >= 0 || open;
   useEffect(() => {
     const v = scroller.current!;
@@ -79,7 +85,7 @@ function Visit() {
         history.pushState({ ...history.state, study: true }, "", location.href);
       }
       focusOn(i);
-      choose(i === last + 1 ? h : -1);
+      choose(i === last + 1 || h === -2 ? h : -1);
       toggle("");
     },
     [focus],
@@ -206,7 +212,17 @@ function Visit() {
     project = projects[stop - 3];
   return (
     <>
-      {focus >= 0 && <Study i={focus} h={honor} show={show} close={close} />}
+      {focus >= 0 && (
+        <Study
+          key={focus}
+          sessions={sessions}
+          display={(text) => setPosters((old) => ({ ...old, [focus]: text }))}
+          i={focus}
+          h={honor}
+          show={show}
+          close={close}
+        />
+      )}
       {writing && (
         <div className="openBook">
           <Notebook
@@ -260,6 +276,8 @@ function Visit() {
           {!wait && (
             <House
               {...{
+                instant,
+                posters,
                 progress,
                 stop,
                 arrive,
@@ -283,6 +301,7 @@ function Visit() {
               <b>SK</b> <span>Sandesh Kumar</span>
             </a>
             <div>
+              <button onClick={() => show(0, -2)}>Terminal</button>
               <button
                 aria-pressed={sound}
                 onClick={() => {
@@ -299,9 +318,6 @@ function Visit() {
               >
                 Menu
               </button>
-              <Link className="original-tour" href="/">
-                House tour
-              </Link>
               <a href={pdf}>Résumé ↗</a>
             </div>
           </div>
@@ -317,6 +333,9 @@ function Visit() {
                   <Link href="/">Original house tour</Link>
                   <Link href="/#Engineering-Lab">Explore Projects ↗</Link>
                   <a href="/guestbook">Text guestbook</a>
+                  <button onClick={() => skip(!instant)} aria-pressed={instant}>
+                    Skip transitions {instant ? "on" : "off"}
+                  </button>
                   <button onClick={() => light(!lite)} aria-pressed={lite}>
                     Lightweight mode {lite ? "on" : "off"}
                   </button>
@@ -423,6 +442,14 @@ function Visit() {
                 </button>
               )}
             </div>
+            {project && (
+              <button
+                aria-label="Project Terminal"
+                onClick={() => show(stop, -2)}
+              >
+                &gt;_
+              </button>
+            )}
             {stop === end ? (
               <Link href="/#Entrance">Exit</Link>
             ) : (

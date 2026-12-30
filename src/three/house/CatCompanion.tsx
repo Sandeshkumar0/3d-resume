@@ -107,12 +107,14 @@ export function CatCompanion({
               ? 0.48
               : happy
                 ? -0.55
-                : -0.23,
+                : point
+                  ? -0.42 + 0.04 * Math.sin(t * 1.6)
+                  : -0.23,
     );
     b.head.rotation.y = damp(
       b.head.rotation.y,
       point
-        ? t % 7 < 1.4
+        ? t % 9 < 1.8
           ? 1.1
           : -0.47
         : mode === "look"
@@ -128,7 +130,7 @@ export function CatCompanion({
       happy
         ? 0.29
         : point
-          ? t % 7 < 1.4
+          ? t % 9 < 1.8
             ? 1.1
             : -0.47
           : mode === "look"
