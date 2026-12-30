@@ -240,3 +240,20 @@ dialog.plan-sheet .dollhouse button {
     padding-left: 8px;
   }
 }
+
+@media (max-width: 600px) {
+  [data-stage="entrance"] .shade {
+    background: linear-gradient(90deg, #000a, transparent 83%);
+  }
+  .relief {
+    bottom: 15%;
+  }
+  .enter-portrait span:last-child {
+    bottom: 4vh !important;
+    left: 5vw;
+    right: auto !important;
+  }
+  .shortcuts a {
+    padding: 0 10px !important;
+  }
+}

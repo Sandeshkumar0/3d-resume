@@ -10,3 +10,4 @@ public/portraits/*
 !public/portraits/alternative.webp
 public/certificates/
 next-env.d.ts
+.vercel

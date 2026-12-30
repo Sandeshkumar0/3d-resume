@@ -329,9 +329,9 @@ function Visit() {
               <button onClick={() => toggle("")}>Close ×</button>
               {menu === "nav" ? (
                 <>
-                  <a href="/resume">Quick Portfolio</a>
-                  <Link href="/">Original house tour</Link>
-                  <Link href="/#Engineering-Lab">Explore Projects ↗</Link>
+                  <a href="/resume">Newspaper</a>
+                  <Link href="/">Entrance</Link>
+                  <Link href="/resume#projects">Explore Projects ↗</Link>
                   <a href="/guestbook">Text guestbook</a>
                   <button onClick={() => skip(!instant)} aria-pressed={instant}>
                     Skip transitions {instant ? "on" : "off"}
@@ -451,7 +451,7 @@ function Visit() {
               </button>
             )}
             {stop === end ? (
-              <Link href="/#Entrance">Exit</Link>
+              <Link href="/">Exit</Link>
             ) : (
               <button aria-label="Next" onClick={() => visit(stop + 1)}>
                 →
