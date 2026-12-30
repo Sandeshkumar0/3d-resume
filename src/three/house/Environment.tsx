@@ -296,7 +296,7 @@ function furniture(b: Put, i: number) {
     for (const s of [-1, 1])
       b(s * w * 0.48, 0.64, 0.9, 0.2, 0.5, 1.1, c, "soft");
     if (!library) {
-      frame(b, -0.62, 2.15, 1.21, 0.88);
+      frame(b, -0.62, 2.15, 1.21, 0.68);
       frame(b, 0.84, 2.15, 1.13, 0.66);
       plant(b, 2, 0, 0.61, 1.66);
     } else {
@@ -497,6 +497,16 @@ export const Bay = memo(function Bay({
           }}
         />
       </group>
+      <group position={[0, 1.31, 5.94]} rotation-y={Math.PI}>
+        <Joinery build={(b) => frame(b, 0, 0, 1.04, 0.585)} />
+        <Preview
+          src="/portraits/alternative.webp"
+          w={1.04}
+          h={0.585}
+          y={0}
+          z={0.229}
+        />
+      </group>
       {i !== end && <Pool />}
       <group
         onClick={(e) => {
@@ -510,12 +520,12 @@ export const Bay = memo(function Bay({
         {i === 1 && (
           <>
             <Preview
-              src="/portraits/professional.webp"
+              src="/portraits/alternative.webp"
               x={-0.62}
               y={2.15}
               z={0.229}
               w={1.21}
-              h={0.88}
+              h={0.68}
             />
             <Print
               at={[0.84, 2.15, 0.23]}

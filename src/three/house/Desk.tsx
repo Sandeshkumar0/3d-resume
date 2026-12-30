@@ -147,7 +147,7 @@ export function Desk({
   open: boolean;
   read: (n?: Note) => void;
 }) {
-  const portrait = useTexture("/portraits/professional.webp");
+  const portrait = useTexture("/portraits/alternative.webp");
   return (
     <group position={[0, 0, 0]}>
       <Block at={[0, 0.6, 0.51]} d={[2.39, 0.29, 0.07]} c="#48291d" />
@@ -227,9 +227,9 @@ export function Desk({
           color="#ffca78"
         />
       </group>
-      <Block at={[0.94, 1.08, -0.34]} d={[0.44, 0.54, 0.05]} c="#b68c48" />
-      <mesh position={[0.94, 1.08, -0.31]}>
-        <planeGeometry args={[0.39, 0.49]} />
+      <Block at={[0.94, 0.985, -0.34]} d={[0.57, 0.345, 0.05]} c="#b68c48" />
+      <mesh position={[0.94, 0.985, -0.31]}>
+        <planeGeometry args={[0.52, 0.2925]} />
         <meshBasicMaterial map={portrait} />
       </mesh>
       <Block at={[1.74, 0.46, 0.39]} d={[0.58, 0.1, 0.56]} c="#81432b" />
