@@ -80,6 +80,7 @@ function Visit() {
   }
   const show = useCallback(
     (i: number, h = 0) => {
+      if (i === 2 && h !== -2) return;
       if (focus < 0) {
         returnTo.current = document.activeElement as HTMLElement;
         history.pushState({ ...history.state, study: true }, "", location.href);
@@ -345,7 +346,7 @@ function Visit() {
                   {!hidden && (
                     <button onClick={() => toggle("cat")}>Meet Ginger</button>
                   )}
-                  {chapters.map((v, j) => (
+                  {chapters.map((v, j) => j === 2 ? null : (
                     <button
                       key={v}
                       onClick={() =>
@@ -379,7 +380,7 @@ function Visit() {
             </nav>
           )}
           <nav className="rail" aria-label="Chapters">
-            {chapters.map((name, j) => (
+            {chapters.map((name, j) => j === 2 ? null : (
               <button
                 key={name}
                 title={name}
@@ -419,6 +420,8 @@ function Visit() {
             <div aria-live="polite">
               {!stop ? (
                 <button onClick={() => visit(1)}>Scroll to follow me ↓</button>
+              ) : stop === 2 ? (
+                <button onClick={() => visit(3)}>Continue to Projects →</button>
               ) : stop === end ? (
                 <button onClick={() => read()}>Sign the guestbook ↗</button>
               ) : stop === last + 1 ? (
