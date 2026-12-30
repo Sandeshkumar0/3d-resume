@@ -36,3 +36,8 @@ Final rebuild passed. Verified Hello Ginger clears the plant in the eUdyaan post
 |Verification|Pending|Run responsive and full regression checks against production build.|
 |Publication|Skipped|Local implementation and previews requested.|
 House studio checkpoint — complete. Production build, lint, 12 unit tests and 18 Chromium checks passed including terminal switching, focus and responsive cards. Next requested change replaces the original room routes with the portrait-to-cat entrance and narrated newspaper, then publishes to Vercel.
+
+## Riverside and newspaper release
+- Shipped f572200 from feature/house-v3 via a clean Git archive to 3d-resume on Vercel. Promoted dpl_HBJMswThtc5NLdnJYwcUwe7P7j7t. Public https://3d-resume-zeta.vercel.app/ returned 200. Chromium opened Newspaper, returned to the entrance, scrolled to /house and received AeroDrive from /projects.
+- Replaced the old room itinerary with a direct wheel, touch and keyboard entry. Added the riverside portrait throughout the bays and desk and a narrated newspaper. Removed tests specific to the retired route and covered the new flow. Build, lint, 12 unit tests and 10 current browser tests passed. Verified 360px screen width. Mobile and speech controls used browser simulation. Device voices and physical phones remain unverified.
+- Artifacts in outputs/review.html. No further deployment pending. Existing unrelated Terminal.tsx work excluded. Main unchanged.
