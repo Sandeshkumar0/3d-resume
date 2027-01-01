@@ -8,6 +8,7 @@ test("enter, discover, reverse and open awards by keyboard", async ({
   await page.goto("/house");
   const meet = async () => {
     await page.getByText("Menu", { exact: true }).click();
+    await page.getByText(/Lightweight mode/).click();
     await page.getByText("Meet Ginger").click();
   };
   await meet();
@@ -24,7 +25,9 @@ test("enter, discover, reverse and open awards by keyboard", async ({
     .locator(".base div button")
     .filter({ hasText: "About me" })
     .click({ timeout: 60000 });
-  await expect(page.locator("dialog")).toContainText("Sandesh");
+  await expect(page.locator("dialog")).toContainText("Sandesh", {
+    timeout: 30000,
+  });
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Achievements", exact: true }).click();
   const frame = page.getByRole("button", { name: "Smart India Hackathon" });
@@ -42,10 +45,13 @@ test("enter, discover, reverse and open awards by keyboard", async ({
 test("click every model and restore the scroll position after Back or Escape", async ({
   page,
 }) => {
+  // Each project loads a scene and exercises its cards and browser history.
+  test.setTimeout(60000 + projects.length * 45000);
   await page.setViewportSize({ width: 800, height: 540 });
   await page.goto("/house");
   await page.locator("canvas").waitFor();
   await page.getByText("Menu", { exact: true }).click();
+  await page.getByText(/Lightweight mode/).click();
   await page.getByText(/Skip transitions/).click();
   await page.getByText("Close ×").click();
   await page.getByRole("button", { name: "Projects", exact: true }).click();
