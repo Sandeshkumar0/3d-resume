@@ -97,10 +97,15 @@ test.describe("touch", () => {
       .tap({ timeout: 60000 });
     await page.locator(".paperStack h2").tap();
     await expect(page.locator("dialog")).toContainText("The problem");
-    await page.locator("dialog header").getByText(/Terminal/).tap();
+    await page
+      .locator("dialog header")
+      .getByText(/Terminal/)
+      .tap();
     await page.getByLabel("Command").fill("/display Hello Ginger");
     await page.getByLabel("Command").press("Enter");
-    await expect(page.getByRole("log")).toContainText(/On the poster.*Hello Ginger/);
+    await expect(page.getByRole("log")).toContainText(
+      /On the poster.*Hello Ginger/,
+    );
     await page.getByText("View cards").tap();
     await page.getByText(/Next project/).tap();
     await expect(page.locator("dialog h2")).toHaveText(projects[1].title);

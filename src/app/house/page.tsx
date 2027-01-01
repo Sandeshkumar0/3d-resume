@@ -346,16 +346,18 @@ function Visit() {
                   {!hidden && (
                     <button onClick={() => toggle("cat")}>Meet Ginger</button>
                   )}
-                  {chapters.map((v, j) => j === 2 ? null : (
-                    <button
-                      key={v}
-                      onClick={() =>
-                        visit(stations.findIndex((_, k) => chapter(k) === j))
-                      }
-                    >
-                      {v}
-                    </button>
-                  ))}
+                  {chapters.map((v, j) =>
+                    j === 2 ? null : (
+                      <button
+                        key={v}
+                        onClick={() =>
+                          visit(stations.findIndex((_, k) => chapter(k) === j))
+                        }
+                      >
+                        {v}
+                      </button>
+                    ),
+                  )}
                 </>
               ) : (
                 <>
@@ -380,19 +382,21 @@ function Visit() {
             </nav>
           )}
           <nav className="rail" aria-label="Chapters">
-            {chapters.map((name, j) => j === 2 ? null : (
-              <button
-                key={name}
-                title={name}
-                aria-label={name}
-                aria-current={c === j ? "step" : undefined}
-                onClick={() =>
-                  visit(stations.findIndex((_, k) => chapter(k) === j))
-                }
-              >
-                <i />
-              </button>
-            ))}
+            {chapters.map((name, j) =>
+              j === 2 ? null : (
+                <button
+                  key={name}
+                  title={name}
+                  aria-label={name}
+                  aria-current={c === j ? "step" : undefined}
+                  onClick={() =>
+                    visit(stations.findIndex((_, k) => chapter(k) === j))
+                  }
+                >
+                  <i />
+                </button>
+              ),
+            )}
           </nav>
           {!stop && (
             <div ref={intro} className="intro">
