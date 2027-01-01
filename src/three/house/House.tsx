@@ -1,6 +1,14 @@
+import Finish from "./Finish";
 import { Canvas, useFrame } from "@react-three/fiber";
 
-import { Suspense, useRef, useMemo, RefObject } from "react";
+import {
+  Suspense,
+  useRef,
+  useMemo,
+  useEffect,
+  useState,
+  RefObject,
+} from "react";
 import {
   Group,
   MathUtils as M,
@@ -312,10 +320,19 @@ function Scene(p: Props) {
   );
 }
 export default function House(p: Props) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const sync = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
   return (
     <Canvas
       frameloop={
-        p.writing || p.honor === -2 || (p.focus >= 3 && p.focus < last)
+        !visible ||
+        p.writing ||
+        p.honor === -2 ||
+        (p.focus >= 3 && p.focus < last)
           ? "never"
           : "always"
       }
@@ -325,6 +342,7 @@ export default function House(p: Props) {
       fallback={<a href="/resume">Quick Portfolio</a>}
     >
       <Suspense fallback={null}>
+        <Finish lite={p.lite} />
         <Scene {...p} />
       </Suspense>
     </Canvas>
