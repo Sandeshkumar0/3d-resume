@@ -18,7 +18,8 @@ test("enter, discover, reverse and open awards by keyboard", async ({
   await meet();
   await expect(page.getByRole("status")).toContainText("Ginger’s friend");
   await page.getByText("Close ×").click();
-  await page.getByText(/Scroll to follow/).click();
+  await expect(page.getByText(/Scroll to follow/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await page
     .locator(".base div button")
     .filter({ hasText: "About me" })

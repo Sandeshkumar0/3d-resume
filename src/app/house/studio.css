@@ -1,4 +1,5 @@
-.journey[inert] :is(.mast, .base, .rail, .intro, .drawer, .farewell) {
+.journey[inert]
+  :is(.mast, .base, .sideNavigation, .rail, .intro, .drawer, .farewell) {
   visibility: hidden;
 }
 .stage .base {
@@ -438,4 +439,36 @@ dialog.studio article .stack {
   flex-wrap: wrap;
   gap: 8px;
   padding: 6px 0;
+}
+
+/* Independent side controls leave the opening view free of a bottom panel. */
+.sideNavigation > :is(button, a) {
+  position: absolute;
+  z-index: 2;
+  top: 76%;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ffffff45;
+  border-radius: 50%;
+  background: #132721f7;
+  color: #fff5e2;
+  font-size: 24px;
+  text-decoration: none;
+}
+.sideNavigation .tourPrevious {
+  left: max(16px, env(safe-area-inset-left));
+}
+.sideNavigation .tourNext {
+  right: max(16px, env(safe-area-inset-right));
+}
+.sideNavigation > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sideNavigation > a {
+  font-size: 14px;
+}
+.sideNavigation > :focus-visible {
+  outline: 2px solid #ffd191;
+  outline-offset: 4px;
 }

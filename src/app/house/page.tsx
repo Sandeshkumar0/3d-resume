@@ -413,65 +413,74 @@ function Visit() {
               <a href={"mailto:" + email}>Email</a>
             </div>
           )}
-          <div className="base">
+          <nav className="sideNavigation" aria-label="Tour navigation">
             <button
+              className="tourPrevious"
               aria-label="Previous"
               disabled={!stop}
               onClick={() => visit(stop - 1)}
             >
               ←
             </button>
-            <div aria-live="polite">
-              {!stop ? (
-                <button onClick={() => visit(1)}>Scroll to follow me ↓</button>
-              ) : stop === 2 ? (
-                <span className="deskActions">
-                  <button onClick={() => show(2, -2)}>
-                    Open Ubuntu terminal
-                  </button>
-                  <button onClick={() => visit(3)}>
-                    Continue to Projects →
-                  </button>
-                </span>
-              ) : stop === end ? (
-                <button onClick={() => read()}>Sign the guestbook ↗</button>
-              ) : stop === last + 1 ? (
-                <div className="awards">
-                  {awards.map((a, j) => (
-                    <button
-                      key={j}
-                      aria-label={a.title.split(" · ")[0]}
-                      onClick={() => show(stop, j)}
-                    >
-                      <span className="awardIndex">{j + 1}</span>
-                      <span className="awardName">
-                        {a.title.split(" · ")[0]}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <button onClick={() => show(stop)}>
-                  {project ? "Explore " + project.title : titles[stop]} ↗
-                </button>
-              )}
-            </div>
-            {project && (
-              <button
-                aria-label="Project Terminal"
-                onClick={() => show(stop, -2)}
-              >
-                &gt;_
-              </button>
-            )}
             {stop === end ? (
-              <Link href="/">Exit</Link>
+              <Link className="tourNext" href="/">
+                Exit
+              </Link>
             ) : (
-              <button aria-label="Next" onClick={() => visit(stop + 1)}>
+              <button
+                className="tourNext"
+                aria-label="Next"
+                onClick={() => visit(stop + 1)}
+              >
                 →
               </button>
             )}
-          </div>
+          </nav>
+          {stop > 0 && (
+            <div className="base">
+              <div aria-live="polite">
+                {stop === 2 ? (
+                  <span className="deskActions">
+                    <button onClick={() => show(2, -2)}>
+                      Open Ubuntu terminal
+                    </button>
+                    <button onClick={() => visit(3)}>
+                      Continue to Projects →
+                    </button>
+                  </span>
+                ) : stop === end ? (
+                  <button onClick={() => read()}>Sign the guestbook ↗</button>
+                ) : stop === last + 1 ? (
+                  <div className="awards">
+                    {awards.map((a, j) => (
+                      <button
+                        key={j}
+                        aria-label={a.title.split(" · ")[0]}
+                        onClick={() => show(stop, j)}
+                      >
+                        <span className="awardIndex">{j + 1}</span>
+                        <span className="awardName">
+                          {a.title.split(" · ")[0]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <button onClick={() => show(stop)}>
+                    {project ? "Explore " + project.title : titles[stop]} ↗
+                  </button>
+                )}
+              </div>
+              {project && (
+                <button
+                  aria-label="Project Terminal"
+                  onClick={() => show(stop, -2)}
+                >
+                  &gt;_
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <div style={{ height: "2400svh" }} aria-hidden="true" />
       </div>

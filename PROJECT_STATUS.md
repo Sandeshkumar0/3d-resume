@@ -54,3 +54,8 @@ Desktop 1152x768 and mobile 390x844 captures reviewed at outputs/finish-desktop.
 - Verification: production build, lint, typecheck, formatting and 14 unit tests passed. Full 11-scenario browser regression running, including terminal responsiveness and the desk-to-Projects return flow. Existing unrelated src/app/Terminal.tsx edits remain excluded. No separate production deployment performed.
 
 Ubuntu verification completed: all 11 Playwright scenarios passed (4.5 minutes), including existing card/project/poster flows, desktop/mobile commands and desk-to-Projects navigation. Screenshots reviewed: outputs/ubuntu-desk.png, ubuntu-terminal.png and ubuntu-mobile.png. Added spacing between desk actions after visual review.
+
+
+## Side navigation · January 2027
+Removed the opening “Scroll to follow me” bottom panel and separated previous/next controls onto the left and right edges. Kept contextual project, terminal, awards and guestbook actions and existing scroll/keyboard navigation. Side controls hide with the tour while a dialog is open. Desktop (1000×700) and mobile (390×844) placement verified; 48px targets remain clear of chapter navigation.
+Validation: production build (including TypeScript), ESLint, formatting with LF checkout and all 14 unit tests passed. Local full browser suite encountered 180-second action timeouts in the long model traversal and studio scenarios; no assertion mismatch was reported in those timeouts. GitHub CI on the task branch is the next release gate. Original working directory and its unrelated terminal/status edits are preserved.
