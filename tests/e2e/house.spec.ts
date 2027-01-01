@@ -25,7 +25,7 @@ test("enter, discover, reverse and open awards by keyboard", async ({
     .click({ timeout: 60000 });
   await expect(page.locator("dialog")).toContainText("Sandesh");
   await page.keyboard.press("Escape");
-  await page.locator(".rail button").nth(5).click();
+  await page.getByRole("button", { name: "Achievements", exact: true }).click();
   const frame = page.getByRole("button", { name: "Smart India Hackathon" });
   await frame.press("Enter", { timeout: 90000 });
   await expect(page.locator("dialog")).toContainText("850+");
@@ -44,7 +44,10 @@ test("click every model and restore the scroll position after Back or Escape", a
   await page.setViewportSize({ width: 800, height: 540 });
   await page.goto("/house");
   await page.locator("canvas").waitFor();
-  await page.locator(".rail button").nth(3).click();
+  await page.getByText("Menu", { exact: true }).click();
+  await page.getByText(/Skip transitions/).click();
+  await page.getByText("Close ×").click();
+  await page.getByRole("button", { name: "Projects", exact: true }).click();
   const y = () => page.locator(".journey").evaluate((el) => el.scrollTop);
   for (const [i, p] of projects.entries()) {
     if (i)
