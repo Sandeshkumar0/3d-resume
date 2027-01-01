@@ -186,7 +186,7 @@ dialog.studio article .stack {
 dialog.consoleCase {
   width: min(94vw, 880px);
   height: min(82dvh, 620px);
-  background: #10181b;
+  background: #300a24;
   color: #e2e8e7;
   border-color: #626e70;
   box-shadow: 0 28px 90px #0009;
@@ -196,7 +196,7 @@ dialog.consoleCase {
 }
 .consoleCase header,
 .consoleCase form {
-  background: #192327;
+  background: #2c2c2c;
 }
 .consoleCase .output {
   display: block;
@@ -417,4 +417,16 @@ dialog.studio article .stack {
     transition: none !important;
     transform: none !important;
   }
+}
+
+.consoleCase header strong {
+  color: #f5f5f5;
+}
+.consoleCase header button:last-child {
+  background: #a63716;
+  color: white;
+  border-radius: 50%;
+}
+.consoleCase .output {
+  overflow-wrap: anywhere;
 }

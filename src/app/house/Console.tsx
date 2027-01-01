@@ -1,3 +1,4 @@
+import { shell, shellCommands } from "../../data/portfolio-shell";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   records,
@@ -29,7 +30,7 @@ export default function Console({
     () =>
       sessions.get(id) ?? {
         history: [],
-        output: ["help"],
+        output: ["neofetch", "help"],
         draft: "",
         scroll: 0,
       },
@@ -78,15 +79,16 @@ export default function Console({
       display(line.slice(8).trim().slice(0, 48));
     if (p && cmd === "reset") display("");
   }
+  const prefix = state.draft.startsWith("/") ? "/" : "";
   const possibilities = (
-    !p && state.draft.startsWith("/project ")
+    !p && state.draft.replace(/^\//, "").startsWith("project ")
       ? records.map((r) => "project " + r.slug)
-      : Object.keys(commands)
-  ).filter((k) => ("/" + k).startsWith(state.draft.toLowerCase()));
+      : [...Object.keys(commands), ...shellCommands]
+  ).filter((k) => (prefix + k).startsWith(state.draft.toLowerCase()));
   return (
     <>
       <header>
-        <strong>&gt;_ {title}</strong>
+        <strong>Ubuntu · {title}</strong>
         <div>
           {p && <button onClick={details}>View cards</button>}
           {p && <button onClick={() => go(-1)}>Global</button>}
@@ -105,13 +107,19 @@ export default function Console({
       >
         {state.output.map((line, j) => {
           const [cmd, arg] = line.toLowerCase().split(/\s+/),
-            value = commands[cmd];
+            value = commands[cmd],
+            result = shell(line);
           return (
             <section key={j}>
               <b>{title} $ </b>/{line}
               <div>
-                {!Object.hasOwn(commands, cmd) ? (
-                  <em>Unknown command. Try /help.</em>
+                {result !== undefined ? (
+                  result
+                ) : !Object.hasOwn(commands, cmd) ? (
+                  <em>
+                    Command not found. Try help for portfolio commands or ls for
+                    files.
+                  </em>
                 ) : cmd === "help" ? (
                   <>
                     {p ? p.title : "Sandesh Kumar · Portfolio"}
@@ -130,6 +138,10 @@ export default function Console({
                       ))}
                     </div>
                     {p && commands.display}
+                    <p>
+                      Files: ls · ls projects · cat about.txt · pwd · whoami ·
+                      neofetch
+                    </p>
                   </>
                 ) : cmd === "projects" || cmd === "project" ? (
                   <>
@@ -181,7 +193,7 @@ export default function Console({
             maxLength={512}
             autoComplete="off"
             spellCheck={false}
-            placeholder="/help"
+            placeholder="help or ls"
             value={state.draft}
             onChange={(e) => type(e.target.value)}
             onKeyDown={(e) => {
@@ -190,10 +202,10 @@ export default function Console({
                 !e.shiftKey &&
                 state.draft &&
                 possibilities.length &&
-                "/" + possibilities[0] !== state.draft
+                prefix + possibilities[0] !== state.draft
               ) {
                 e.preventDefault();
-                type("/" + possibilities[0]);
+                type(prefix + possibilities[0]);
                 return;
               }
               if (e.key === "ArrowUp" || e.key === "ArrowDown") {

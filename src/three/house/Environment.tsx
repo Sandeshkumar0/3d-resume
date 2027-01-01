@@ -1,3 +1,4 @@
+import UbuntuScreen from "./UbuntuScreen";
 import { memo, useRef, Suspense } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
@@ -387,27 +388,22 @@ function Terminal({ active, study }: { active: boolean; study: boolean }) {
   return (
     <>
       <group ref={screen} position={[0, 1.52, 0.69]} scale={[0.01, 0.01, 1]}>
-        <Print
-          at={[0, 0, 0]}
-          w={1.49}
-          h={0.82}
-          bg="#102627"
-          ink="#a2dec1"
-          lines={
-            study
-              ? [
-                  "Tata Steel   /   OpenCV",
-                  "Image processing",
-                  "Inference → expression",
-                ]
-              : [
-                  "~/eUdyaan-Backend  ·  app.js",
-                  "app.use(helmet());",
-                  'app.use("/api", apiRoutes);',
-                  ">  _",
-                ]
-          }
-        />
+        {study ? (
+          <Print
+            at={[0, 0, 0]}
+            w={1.49}
+            h={0.82}
+            bg="#102627"
+            ink="#a2dec1"
+            lines={[
+              "Tata Steel / OpenCV",
+              "Image processing",
+              "Inference → expression",
+            ]}
+          />
+        ) : (
+          <UbuntuScreen />
+        )}
       </group>
       <group ref={steam} position-z={1.23}>
         <mesh>

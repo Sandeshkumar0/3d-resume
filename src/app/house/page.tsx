@@ -80,7 +80,7 @@ function Visit() {
   }
   const show = useCallback(
     (i: number, h = 0) => {
-      if (i === 2 && h !== -2) return;
+      if (i === 2) h = -2;
       if (focus < 0) {
         returnTo.current = document.activeElement as HTMLElement;
         history.pushState({ ...history.state, study: true }, "", location.href);
@@ -425,7 +425,14 @@ function Visit() {
               {!stop ? (
                 <button onClick={() => visit(1)}>Scroll to follow me ↓</button>
               ) : stop === 2 ? (
-                <button onClick={() => visit(3)}>Continue to Projects →</button>
+                <>
+                  <button onClick={() => show(2, -2)}>
+                    Open Ubuntu terminal
+                  </button>
+                  <button onClick={() => visit(3)}>
+                    Continue to Projects →
+                  </button>
+                </>
               ) : stop === end ? (
                 <button onClick={() => read()}>Sign the guestbook ↗</button>
               ) : stop === last + 1 ? (
