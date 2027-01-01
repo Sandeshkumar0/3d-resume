@@ -1,4 +1,5 @@
 import { useMemo, useEffect } from "react";
+import { useThree } from "@react-three/fiber";
 import {
   Object3D,
   Color,
@@ -18,15 +19,16 @@ export const walnut = "#704732",
   ink = "#202a29",
   pine = "#233935";
 const geometries = {
-  wood: new BoxGeometry(),
+  wood: new RoundedBoxGeometry(1, 1, 1, 1, 0.012),
   stone: new BoxGeometry(),
   plaster: new BoxGeometry(),
   soft: new RoundedBoxGeometry(1, 1, 1, 1, 0.09),
   leaf: new IcosahedronGeometry(1, 0),
   round: new CylinderGeometry(0.5, 0.5, 1, 32),
   light: new BoxGeometry(),
-  brass: new BoxGeometry(),
+  brass: new RoundedBoxGeometry(1, 1, 1, 1, 0.018),
 };
+const simpleBox = new BoxGeometry();
 type Shape = keyof typeof geometries;
 const timber = new MeshStandardMaterial({
   map: wood,
@@ -54,7 +56,10 @@ const materials = {
   leaf: matte,
   round: matte,
   light: new MeshBasicMaterial({ toneMapped: false }),
-  brass: new MeshStandardMaterial({ roughness: 0.36, metalness: 0.38 }),
+  brass: new MeshStandardMaterial({
+    roughness: 0.36,
+    metalness: 0.38,
+  }),
 };
 type Part = [
   number,
@@ -72,6 +77,7 @@ type Part = [
 export type Put = (...part: Part) => void;
 // Batch static joinery by surface per bay. Each batch has its own frustum bounds.
 export function Joinery({ build }: { build: (put: Put) => void }) {
+  const lowResolution = useThree((state) => state.viewport.dpr < 0.9);
   const meshes = useMemo(() => {
     const bins = new Map<Shape, Part[]>();
     build((...part) => {
@@ -82,7 +88,11 @@ export function Joinery({ build }: { build: (put: Put) => void }) {
     const transform = new Object3D(),
       color = new Color();
     return Array.from(bins, ([k, parts]) => {
-      const m = new InstancedMesh(geometries[k], materials[k], parts.length);
+      const geometry =
+        lowResolution && (k === "wood" || k === "brass")
+          ? simpleBox
+          : geometries[k];
+      const m = new InstancedMesh(geometry, materials[k], parts.length);
       parts.forEach(([x, y, z, w, h, d, c, , rz = 0, ry = 0, rx = 0], i) => {
         transform.position.set(x, y, z);
         transform.scale.set(w, h, d);
@@ -93,7 +103,7 @@ export function Joinery({ build }: { build: (put: Put) => void }) {
       });
       return m;
     });
-  }, [build]);
+  }, [build, lowResolution]);
   useEffect(() => () => meshes.forEach((m) => m.dispose()), [meshes]);
   return (
     <>
