@@ -34,7 +34,9 @@ const timber = new MeshStandardMaterial({
   map: wood,
   bumpMap: wood,
   bumpScale: 0.018,
-  roughness: 0.55,
+  roughness: 0.66,
+  roughnessMap: wood,
+  envMapIntensity: 0.28,
 });
 const cloth = new MeshStandardMaterial({
   map: fur,
@@ -57,8 +59,9 @@ const materials = {
   round: matte,
   light: new MeshBasicMaterial({ toneMapped: false }),
   brass: new MeshStandardMaterial({
-    roughness: 0.36,
-    metalness: 0.38,
+    roughness: 0.32,
+    metalness: 0.62,
+    envMapIntensity: 0.45,
   }),
 };
 type Part = [
