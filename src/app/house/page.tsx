@@ -425,14 +425,14 @@ function Visit() {
               {!stop ? (
                 <button onClick={() => visit(1)}>Scroll to follow me ↓</button>
               ) : stop === 2 ? (
-                <>
+                <span className="deskActions">
                   <button onClick={() => show(2, -2)}>
                     Open Ubuntu terminal
                   </button>
                   <button onClick={() => visit(3)}>
                     Continue to Projects →
                   </button>
-                </>
+                </span>
               ) : stop === end ? (
                 <button onClick={() => read()}>Sign the guestbook ↗</button>
               ) : stop === last + 1 ? (

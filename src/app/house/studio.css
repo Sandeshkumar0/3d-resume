@@ -430,3 +430,12 @@ dialog.studio article .stack {
 .consoleCase .output {
   overflow-wrap: anywhere;
 }
+
+.deskActions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+}
